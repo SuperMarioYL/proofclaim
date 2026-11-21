@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="360" viewBox="0 0 1200 360" role="img" aria-labelledby="title desc">
+  <title id="title">Proofclaim — audit whether a Lean proof states the theorem it claims</title>
+  <desc id="desc">Dark brand hero. Particles converge on a seal beside the Proofclaim wordmark. A live audit card shows an identical statement type but a definition-closure mismatch for LOCAL:RiemannHypothesis, with verdict definitions-differ and exit code 1.</desc>
+  <defs>
+    <radialGradient id="sky" cx="28%" cy="20%" r="85%">
+      <stop offset="0" stop-color="#17275A"/>
+      <stop offset="55%" stop-color="#0C1330"/>
+      <stop offset="100%" stop-color="#080C1C"/>
+    </radialGradient>
+    <radialGradient id="halo" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#6C8CFF" stop-opacity="0.42"/>
+      <stop offset="70%" stop-color="#6C8CFF" stop-opacity="0.05"/>
+      <stop offset="100%" stop-color="#6C8CFF" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="seal" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#35D6E8"/>
+      <stop offset="55%" stop-color="#6C8CFF"/>
+      <stop offset="100%" stop-color="#9B7BFF"/>
+    </linearGradient>
+    <linearGradient id="rule" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#35D6E8" stop-opacity="0"/>
+      <stop offset="45%" stop-color="#35D6E8" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#35D6E8" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="cardedge" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#6C8CFF" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#35D6E8" stop-opacity="0.35"/>
+    </linearGradient>
+    <filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="7" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#2A3A66" stroke-width="1" stroke-opacity="0.28"/>
+    </pattern>
+    <style>
+      .mono { font-family: "SFMono-Regular", "JetBrains Mono", Menlo, Consolas, monospace; }
+      .sans { font-family: "Inter", "PingFang SC", "Segoe UI", system-ui, sans-serif; }
+      .dot { transform-box: fill-box; transform-origin: center; animation: converge 8s ease-in-out infinite; }
+      @keyframes converge {
+        0%, 100% { transform: translate(0, 0); opacity: 0.16; }
+        50% { transform: translate(var(--tx), var(--ty)); opacity: 0.9; }
+      }
+      .breathe { animation: breathe 5s ease-in-out infinite; }
+      @keyframes breathe { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
+      .flow { stroke-dasharray: 5 9; animation: flow 3.4s linear infinite; }
+      @keyframes flow { to { stroke-dashoffset: -56; } }
+      .scan { animation: scan 4.6s ease-in-out infinite; }
+      @keyframes scan { 0%, 100% { transform: translateY(0); opacity: 0.35; } 50% { transform: translateY(18px); opacity: 0.9; } }
+      .tick { stroke-dasharray: 26; stroke-dashoffset: 26; animation: draw 2.6s ease-out forwards; }
+      @keyframes draw { to { stroke-dashoffset: 0; } }
+      @media (prefers-reduced-motion: reduce) {
+        .dot, .breathe, .flow, .scan, .tick { animation: none !important; }
+        .tick { stroke-dashoffset: 0; }
+      }
+    </style>
+  </defs>
+
+  <rect width="1200" height="360" fill="url(#sky)"/>
+  <rect width="1200" height="360" fill="url(#grid)"/>
+  <ellipse cx="330" cy="180" rx="340" ry="220" fill="url(#halo)"/>
+
+  <g aria-hidden="true">
+    <circle class="dot" cx="120" cy="60" r="2.4" fill="#35D6E8" style="--tx:52px;--ty:38px;animation-delay:-0.4s"/>
+    <circle class="dot" cx="205" cy="110" r="1.8" fill="#6C8CFF" style="--tx:38px;--ty:26px;animation-delay:-2.2s"/>
+    <circle class="dot" cx="80" cy="185" r="2.2" fill="#9B7BFF" style="--tx:64px;--ty:-8px;animation-delay:-1.1s"/>
+    <circle class="dot" cx="150" cy="255" r="1.6" fill="#35D6E8" style="--tx:44px;--ty:-34px;animation-delay:-3.4s"/>
+    <circle class="dot" cx="275" cy="42" r="1.5" fill="#6C8CFF" style="--tx:18px;--ty:46px;animation-delay:-5.1s"/>
+    <circle class="dot" cx="330" cy="300" r="2.0" fill="#35D6E8" style="--tx:10px;--ty:-52px;animation-delay:-0.9s"/>
+    <circle class="dot" cx="420" cy="70" r="1.4" fill="#9B7BFF" style="--tx:-24px;--ty:40px;animation-delay:-2.8s"/>
+    <circle class="dot" cx="470" cy="235" r="1.7" fill="#6C8CFF" style="--tx:-32px;--ty:-22px;animation-delay:-4.6s"/>
+    <circle class="dot" cx="640" cy="28" r="1.4" fill="#35D6E8" style="--tx:-46px;--ty:30px;animation-delay:-1.7s"/>
+    <circle class="dot" cx="700" cy="330" r="1.6" fill="#9B7BFF" style="--tx:-40px;--ty:-40px;animation-delay:-3.9s"/>
+    <path d="M60 330H700" stroke="#2A3A66" stroke-width="1" stroke-opacity="0.5"/>
+    <path d="M60 330H700" stroke="url(#rule)" stroke-width="1.4"/>
+  </g>
+
+  <g>
+    <rect x="64" y="64" width="58" height="58" rx="14" fill="#101A38" stroke="url(#cardedge)" stroke-width="1.4"/>
+    <path d="M84 93h20M84 87h11" stroke="#8FA6FF" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M95 99l5 5 11-13" fill="none" stroke="#35D6E8" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" filter="url(#glow)"/>
+  </g>
+
+  <text class="mono" x="140" y="88" fill="#35D6E8" font-size="13" letter-spacing="3.2">LEAN 4 · STATEMENT FIDELITY</text>
+  <text class="sans" x="64" y="188" fill="#F2F5FF" font-size="66" font-weight="700" letter-spacing="-1.5">Proofclaim</text>
+  <text class="sans" x="66" y="228" fill="#C3CCE6" font-size="21">Audit whether a Lean proof states <tspan fill="#FFFFFF" font-weight="600">the theorem it claims</tspan>.</text>
+  <text class="sans" x="66" y="264" fill="#8A93A8" font-size="15.5">A syntactic statement normal form plus a hashed local definition closure.</text>
+  <text class="sans" x="66" y="288" fill="#8A93A8" font-size="15.5">Same outer type, weaker body: <tspan fill="#FFB454" font-weight="600">only the closure sees it</tspan>.</text>
+
+  <g>
+    <rect x="742" y="52" width="398" height="256" rx="16" fill="#0C1430" stroke="url(#cardedge)" stroke-width="1.3"/>
+    <rect x="742" y="52" width="398" height="42" rx="16" fill="#101B3C"/>
+    <rect x="742" y="78" width="398" height="16" fill="#101B3C"/>
+    <circle cx="766" cy="73" r="4" fill="#FF6B7A" opacity="0.85"/>
+    <circle cx="782" cy="73" r="4" fill="#FFB454" opacity="0.85"/>
+    <circle cx="798" cy="73" r="4" fill="#4ADE80" opacity="0.85"/>
+    <text class="mono" x="822" y="78" fill="#8A93A8" font-size="12">audit :: Mini.claimed → Ref.reference</text>
+
+    <text class="mono" x="766" y="127" fill="#8A93A8" font-size="12">statement</text>
+    <rect x="856" y="112" width="98" height="22" rx="11" fill="#12351F" stroke="#2F6B3F"/>
+    <text class="mono" x="871" y="127" fill="#6EE7A0" font-size="12">identical</text>
+    <text class="mono" x="766" y="154" fill="#C3CCE6" font-size="12.5">(const "LOCAL:RiemannHypothesis" [])</text>
+
+    <line x1="766" y1="170" x2="1116" y2="170" stroke="#243155" stroke-width="1"/>
+    <text class="mono" x="766" y="195" fill="#8A93A8" font-size="12">definitions</text>
+    <rect x="856" y="180" width="112" height="22" rx="11" fill="#3A2410" stroke="#7A4E17"/>
+    <text class="mono" x="869" y="195" fill="#FFB454" font-size="12">0/1 match</text>
+    <text class="mono" x="766" y="221" fill="#C3CCE6" font-size="12">LOCAL:RiemannHypothesis</text>
+    <text class="mono" x="1008" y="221" fill="#FF6B7A" font-size="11.5">mismatch</text>
+
+    <g class="breathe">
+      <rect x="766" y="234" width="170" height="20" rx="4" fill="#161F3D"/>
+      <text class="mono" x="774" y="248" fill="#7E89A8" font-size="10.5">target    341a6f8c…c9965f003</text>
+      <rect x="944" y="234" width="172" height="20" rx="4" fill="#161F3D"/>
+      <text class="mono" x="952" y="248" fill="#7E89A8" font-size="10.5">reference 3d122f05…75ceaf9c</text>
+    </g>
+
+    <line x1="766" y1="268" x2="1116" y2="268" stroke="#243155" stroke-width="1"/>
+    <rect x="766" y="280" width="258" height="18" rx="9" fill="#2A1220" stroke="#6B2333"/>
+    <text class="mono" x="779" y="293" fill="#FF9AA5" font-size="11.5">verdict definitions-differ · exit 1</text>
+    <text class="mono" x="1036" y="293" fill="#5E6A88" font-size="11">axioms ✓  sorry ✓</text>
+
+    <line x1="742" y1="70" x2="1140" y2="70" stroke="url(#cardedge)" stroke-width="1" class="scan"/>
+  </g>
+</svg>

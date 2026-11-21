@@ -1,0 +1,57 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+          enable-cache: true
+
+      - name: Install the project
+        run: uv sync --extra dev
+
+      - name: Lint
+        run: uv run ruff check .
+
+      - name: Test
+        # Lean is not installed here: the Lean-dependent tests skip cleanly.
+        run: uv run pytest -q
+
+      - name: Install path works
+        run: uvx --from . proofclaim --version
+
+      - name: Validate proofclaim/report@1 and the recorded fixture report
+        run: |
+          uv run python - <<'PY'
+          import json
+          from pathlib import Path
+
+          import jsonschema
+
+          schema_path = Path("src/proofclaim/schema/report.schema.json")
+          schema = json.loads(schema_path.read_text(encoding="utf-8"))
+          jsonschema.Draft202012Validator.check_schema(schema)
+
+          demo = json.loads(Path("docs/demo-results.json").read_text(encoding="utf-8"))
+          reports = [
+              step["output"]
+              for step in demo["quickstart"]
+              if isinstance(step.get("output"), dict)
+          ]
+          assert reports, "demo-results.json carries no report"
+          for report in reports:
+              jsonschema.validate(report, schema)
+          print(f"report@1 valid; {len(reports)} recorded fixture report(s) conform")
+          PY

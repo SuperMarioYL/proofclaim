@@ -1,0 +1,383 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/SuperMarioYL/proofclaim/blob/main/src/proofclaim/schema/report.schema.json",
+  "title": "proofclaim/report@1",
+  "description": "One statement-fidelity audit: the canonical statement comparison, the per-constant definition closure diff, axioms and sorry on the target side, the optional build result, the prose claims residual, and the limits of what the checks can see.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "verdict", "reason", "checks", "limits"],
+  "properties": {
+    "schema": {
+      "const": "proofclaim/report@1"
+    },
+    "verdict": {
+      "enum": [
+        "declaration-verified",
+        "fully-verified",
+        "statement-differs",
+        "definitions-differ",
+        "unauditable"
+      ]
+    },
+    "reason": {
+      "description": "Null unless the verdict is unauditable; the value names the unverifiable check or failed precondition.",
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "enum": [
+            "toolchain-mismatch",
+            "build-failed",
+            "missing-reference-decl",
+            "axioms-violated",
+            "sorry-present",
+            "sorry-not-checked",
+            "stale-artifact"
+          ]
+        },
+        {
+          "type": "string",
+          "pattern": "^basename-collision:LOCAL:.+$"
+        }
+      ]
+    },
+    "checks": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["statement", "definitions", "axioms", "sorry", "build", "claims"],
+      "properties": {
+        "statement": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["state", "target", "reference"],
+          "properties": {
+            "state": {
+              "description": "unverifiable appears only when a precondition failed before either side was elaborated.",
+              "enum": ["identical", "differs", "unverifiable"]
+            },
+            "target": {
+              "type": ["string", "null"]
+            },
+            "reference": {
+              "type": ["string", "null"]
+            }
+          }
+        },
+        "definitions": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["state", "entries"],
+          "properties": {
+            "state": {
+              "enum": ["match", "mismatch", "unverifiable"]
+            },
+            "entries": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["name", "state", "target_sha256", "reference_sha256"],
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "pattern": "^LOCAL:.+$"
+                  },
+                  "state": {
+                    "enum": ["match", "mismatch", "unverifiable"]
+                  },
+                  "target_sha256": {
+                    "type": ["string", "null"],
+                    "pattern": "^[0-9a-f]{64}$"
+                  },
+                  "reference_sha256": {
+                    "type": ["string", "null"],
+                    "pattern": "^[0-9a-f]{64}$"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "axioms": {
+          "description": "Collected on the target side only; a published reference may legitimately rest on sorry. `not-checked` means no probe ran, so `allowlisted` is null rather than an affirmative true.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["scope", "state", "list", "allowlisted", "violations"],
+          "properties": {
+            "scope": {
+              "const": "target"
+            },
+            "state": {
+              "enum": ["checked", "not-checked"]
+            },
+            "list": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "allowlisted": {
+              "type": ["boolean", "null"]
+            },
+            "violations": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "sorry": {
+          "description": "A skipped scan is `not-checked` with empty hits; only a completed scan may say `absent`.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["scope", "state", "hits"],
+          "properties": {
+            "scope": {
+              "const": "target"
+            },
+            "state": {
+              "enum": ["absent", "present", "not-checked"]
+            },
+            "hits": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["file", "line"],
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "line": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                }
+              }
+            }
+          }
+        },
+        "build": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["state", "exit_code", "log_tail"],
+          "properties": {
+            "state": {
+              "enum": ["not-run", "passed", "failed"]
+            },
+            "exit_code": {
+              "type": ["integer", "null"]
+            },
+            "log_tail": {
+              "type": ["string", "null"]
+            }
+          }
+        },
+        "claims": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "checked",
+            "covered",
+            "partial",
+            "missing",
+            "unmapped",
+            "total",
+            "coverage"
+          ],
+          "properties": {
+            "checked": {
+              "description": "False when no probe ran; every count and coverage is then null, never 0/0.",
+              "type": "boolean"
+            },
+            "covered": {
+              "type": ["integer", "null"],
+              "minimum": 0
+            },
+            "partial": {
+              "type": ["integer", "null"],
+              "minimum": 0
+            },
+            "missing": {
+              "type": ["integer", "null"],
+              "minimum": 0
+            },
+            "unmapped": {
+              "type": ["integer", "null"],
+              "minimum": 0
+            },
+            "total": {
+              "type": ["integer", "null"],
+              "minimum": 0
+            },
+            "coverage": {
+              "type": ["string", "null"],
+              "pattern": "^[0-9]+/[0-9]+$"
+            }
+          }
+        }
+      }
+    },
+    "limits": {
+      "description": "What the audit could not see or did not walk; always includes the canonicalizer's syntactic-only rule.",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "verdict": {
+            "const": "unauditable"
+          }
+        },
+        "required": ["verdict"]
+      },
+      "then": {
+        "properties": {
+          "reason": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "verdict": {
+            "not": {
+              "const": "unauditable"
+            }
+          }
+        },
+        "required": ["verdict"]
+      },
+      "then": {
+        "properties": {
+          "reason": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    {
+      "description": "A verified verdict requires a completed, allowlisted axiom check and a completed target sorry scan that found nothing.",
+      "if": {
+        "properties": {
+          "verdict": {
+            "enum": ["declaration-verified", "fully-verified"]
+          }
+        },
+        "required": ["verdict"]
+      },
+      "then": {
+        "properties": {
+          "checks": {
+            "properties": {
+              "axioms": {
+                "properties": {
+                  "state": {
+                    "const": "checked"
+                  },
+                  "allowlisted": {
+                    "const": true
+                  }
+                }
+              },
+              "sorry": {
+                "properties": {
+                  "state": {
+                    "const": "absent"
+                  },
+                  "hits": {
+                    "maxItems": 0
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "description": "A present sorry scan has hits; absent and not-checked scans do not.",
+      "if": {
+        "properties": {
+          "checks": {
+            "properties": {
+              "sorry": {
+                "properties": {
+                  "state": {
+                    "const": "present"
+                  }
+                },
+                "required": ["state"]
+              }
+            },
+            "required": ["sorry"]
+          }
+        },
+        "required": ["checks"]
+      },
+      "then": {
+        "properties": {
+          "checks": {
+            "properties": {
+              "sorry": {
+                "properties": {
+                  "hits": {
+                    "minItems": 1
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "checks": {
+            "properties": {
+              "sorry": {
+                "properties": {
+                  "state": {
+                    "enum": ["absent", "not-checked"]
+                  }
+                },
+                "required": ["state"]
+              }
+            },
+            "required": ["sorry"]
+          }
+        },
+        "required": ["checks"]
+      },
+      "then": {
+        "properties": {
+          "checks": {
+            "properties": {
+              "sorry": {
+                "properties": {
+                  "hits": {
+                    "maxItems": 0
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

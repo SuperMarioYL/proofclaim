@@ -1,0 +1,61 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "proofclaim"
+version = "0.1.0"
+description = "Audit whether a Lean proof states the theorem it claims."
+readme = "README.md"
+requires-python = ">=3.12"
+license = "MIT"
+authors = [{ name = "SuperMarioYL" }]
+keywords = ["lean4", "formal-verification", "audit", "theorem-statement", "cli"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: Science/Research",
+    "Operating System :: MacOS :: MacOS X",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Mathematics",
+    "Topic :: Software Development :: Quality Assurance",
+]
+dependencies = [
+    "typer>=0.12,<0.13",
+    # typer 0.12 breaks on click 8.2+ (non-boolean flag / make_metavar);
+    # the compatible band is click 8.1.x.
+    "click>=8.1,<8.2",
+    "rich>=13,<14",
+    "pyyaml>=6,<7",
+    "jsonschema>=4,<5",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8,<9", "ruff>=0.6,<1"]
+
+[project.scripts]
+proofclaim = "proofclaim.cli:app"
+
+[project.urls]
+Homepage = "https://github.com/SuperMarioYL/proofclaim"
+Repository = "https://github.com/SuperMarioYL/proofclaim"
+Issues = "https://github.com/SuperMarioYL/proofclaim/issues"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["proofclaim*"]
+
+[tool.ruff]
+line-length = 88
+target-version = "py312"
+
+# Pin the rule set: ruff's default selection has grown across releases, and CI
+# should not go red because a linter added a stylistic rule.
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F"]
+
+
+# The probe template and the report schema are read at runtime, not imported.
+[tool.setuptools.package-data]
+proofclaim = ["probes/*.tmpl", "schema/*.json"]

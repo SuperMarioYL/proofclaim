@@ -1,0 +1,236 @@
+/-
+  Proofclaim inspection probe.
+
+  Rendered by `proofclaim inspect` into `_proofclaim/Probe.lean` inside the
+  audited project, elaborated with `lake env lean`, and deleted afterwards.
+
+  Everything the probe reports crosses a length-prefixed frame:
+
+    PRFCLAIM|BEGIN|1
+    PRFCLAIM|<payload-bytes>|<payload>
+    ...
+    PRFCLAIM|END|1
+
+  `<payload>` is `kind \t field...`; every value is this file's canonical
+  serializer output (de Bruijn indices, explicit universe levels, project-local
+  constants renamed to `LOCAL:<basename>`), never Lean's pretty-printer text.
+  The byte length is what makes the channel safe: neither `|` nor a newline in a
+  payload can desynchronize the reader.
+
+  A missing declaration never enters the frame channel: it fails with the
+  marker `PRFCLAIM-DECL-NOT-FOUND|<name>`, which the receiver maps to a typed
+  error rather than matching Lean's free-form diagnostic text.
+-/
+import {{module}}
+import Lean
+
+open Lean
+
+namespace ProofclaimProbe
+
+/-- Render a Lean string as a single-line quoted literal. -/
+private def quote (s : String) : String :=
+  let esc := s.replace "\\" "\\\\"
+    |>.replace "\"" "\\\""
+    |>.replace "\t" "\\t"
+    |>.replace "\n" "\\n"
+    |>.replace "\r" "\\r"
+  "\"" ++ esc ++ "\""
+
+/-- Last component of a name, for `LOCAL:<basename>`. -/
+private def basename : Name → String
+  | .str _ s => s
+  | .num _ i => toString i
+  | .anonymous => "_"
+
+/-- Position of a level parameter in the declaration's parameter list, so the
+canonical form does not depend on Lean's generated parameter names. -/
+private def levelIdx? (params : List Name) (n : Name) : Option Nat :=
+  let rec go (i : Nat) : List Name → Option Nat
+    | [] => none
+    | p :: ps => if p == n then some i else go (i + 1) ps
+  go 0 params
+
+private partial def serLevel (params : List Name) : Level → String
+  | .zero => "0"
+  | .succ u => s!"(succ {serLevel params u})"
+  | .max u v => s!"(max {serLevel params u} {serLevel params v})"
+  | .imax u v => s!"(imax {serLevel params u} {serLevel params v})"
+  | .param n =>
+    match levelIdx? params n with
+    | some i => s!"LVL{i}"
+    | none => quote (toString n)
+  | .mvar _ => "(mvar)"
+
+private def serLevels (params : List Name) (ls : List Level) : String :=
+  "[" ++ String.intercalate "," (ls.map (serLevel params)) ++ "]"
+
+private def binderTag : BinderInfo → String
+  | .default => "default"
+  | .implicit => "implicit"
+  | .strictImplicit => "strictImplicit"
+  | .instImplicit => "instImplicit"
+
+/-- Canonical expression form: binder names dropped (de Bruijn already encodes
+binding), metadata erased, universes explicit, local constants renamed. -/
+private partial def ser (isLocal : Name → Bool) (params : List Name) : Expr → String
+  | .bvar i => s!"(bvar {i})"
+  | .fvar _ => "(fvar)"
+  | .mvar _ => "(mvar)"
+  | .sort l => s!"(sort {serLevel params l})"
+  | .const n ls =>
+    let shown := if isLocal n then s!"LOCAL:{basename n}" else toString n
+    s!"(const {quote shown} {serLevels params ls})"
+  | .app f a => s!"(app {ser isLocal params f} {ser isLocal params a})"
+  | .lam _ t b bi => s!"(lam {binderTag bi} {ser isLocal params t} {ser isLocal params b})"
+  | .forallE _ t b bi => s!"(forall {binderTag bi} {ser isLocal params t} {ser isLocal params b})"
+  | .letE _ t v b _ => s!"(let {ser isLocal params t} {ser isLocal params v} {ser isLocal params b})"
+  | .lit (.natVal n) => s!"(nat {n})"
+  | .lit (.strVal s) => s!"(str {quote s})"
+  | .mdata _ e => ser isLocal params e
+  | .proj s i e => s!"(proj {quote (toString s)} {i} {ser isLocal params e})"
+
+private def kindOf : ConstantInfo → String
+  | .axiomInfo _ => "axiom"
+  | .defnInfo _ => "def"
+  | .thmInfo _ => "theorem"
+  | .opaqueInfo _ => "opaque"
+  | .quotInfo _ => "quot"
+  | .inductInfo _ => "inductive"
+  | .ctorInfo _ => "ctor"
+  | .recInfo _ => "recursor"
+
+/-- The body the closure hashes: only definitions and opaques have one. Proof
+terms of theorems are deliberately excluded from the definition closure. -/
+private def bodyOf? : ConstantInfo → Option Expr
+  | .defnInfo v => some v.value
+  | .opaqueInfo v => some v.value
+  | _ => none
+
+/-- The value walked while collecting axioms: a theorem's proof term is the
+only place `sorryAx` appears, so it must be traversed here. -/
+private def valueOf? : ConstantInfo → Option Expr
+  | .defnInfo v => some v.value
+  | .thmInfo v => some v.value
+  | .opaqueInfo v => some v.value
+  | _ => none
+
+private partial def iterConsts (e : Expr) (f : Name → IO Unit) : IO Unit := do
+  match e with
+  | .const n _ => f n
+  | .app g a => do
+    iterConsts g f
+    iterConsts a f
+  | .lam _ t b _ => do
+    iterConsts t f
+    iterConsts b f
+  | .forallE _ t b _ => do
+    iterConsts t f
+    iterConsts b f
+  | .letE _ t v b _ => do
+    iterConsts t f
+    iterConsts v f
+    iterConsts b f
+  | .mdata _ e => iterConsts e f
+  | .proj _ _ e => iterConsts e f
+  | .bvar _ => pure ()
+  | .fvar _ => pure ()
+  | .mvar _ => pure ()
+  | .lit _ => pure ()
+  | .sort _ => pure ()
+
+private def emit (s : String) : IO Unit :=
+  IO.println s!"PRFCLAIM|{s.utf8ByteSize}|{s}"
+
+/-- Walk project-local constants reachable from the statement type, following
+definition bodies, and emit one `closure` frame per constant. Work is bounded
+by `maxLocals`; constants past the budget are reported as `limit` frames. -/
+private partial def visitClosure (env : Environment) (isLocal : Name → Bool)
+    (maxLocals : Nat) (visited emitted : IO.Ref NameSet)
+    (emittedCount : IO.Ref Nat) (limits : IO.Ref (Array Name)) (n : Name) : IO Unit := do
+  if (← visited.get).contains n then
+    return
+  visited.modify (fun s => s.insert n)
+  match env.find? n with
+  | none => return
+  | some c =>
+    if isLocal n then
+      if (← emitted.get).contains n then
+        pure ()
+      else if (← emittedCount.get) >= maxLocals then
+        limits.modify (fun a => a.push n)
+        return
+      else
+        emitted.modify (fun s => s.insert n)
+        emittedCount.modify (fun k => k + 1)
+        let body := match bodyOf? c with
+          | some b => ser isLocal c.levelParams b
+          | none => ""
+        emit s!"closure\tLOCAL:{basename n}\t{toString n}\t{kindOf c}\t{ser isLocal c.levelParams c.type}\t{body}"
+    iterConsts c.type (visitClosure env isLocal maxLocals visited emitted emittedCount limits)
+    match bodyOf? c with
+    | some b => iterConsts b (visitClosure env isLocal maxLocals visited emitted emittedCount limits)
+    | none => pure ()
+
+/-- Hand-rolled axiom collection over the constant dependency graph. Plain
+`Lean.collectAxioms` lives in batteries/mathlib, not in a bare toolchain. -/
+private partial def collectAxioms (env : Environment) (visited : IO.Ref NameSet)
+    (found : IO.Ref (Array Name)) (n : Name) : IO Unit := do
+  if (← visited.get).contains n then
+    return
+  visited.modify (fun s => s.insert n)
+  match env.find? n with
+  | none => return
+  | some c =>
+    if let .axiomInfo _ := c then
+      found.modify (fun a => a.push n)
+    iterConsts c.type (collectAxioms env visited found)
+    match valueOf? c with
+    | some b => iterConsts b (collectAxioms env visited found)
+    | none => pure ()
+
+private def run (env : Environment) (ci : ConstantInfo) (locals : List Name)
+    (maxLocals : Nat) (modName : Option Name) (span : Option (Nat × Nat)) : IO Unit := do
+  IO.println "PRFCLAIM|BEGIN|1"
+  let isLocal := fun (n : Name) => locals.any (fun p => Name.isPrefixOf p n)
+  let modStr := match modName with
+    | some m => toString m
+    | none => ""
+  let (startLine, endLine) := match span with
+    | some (s, e) => (s, e)
+    | none => (0, 0)
+  emit s!"decl\t{kindOf ci}\t{modStr}\t{startLine}\t{endLine}"
+  emit s!"type\t{ser isLocal ci.levelParams ci.type}"
+  let visited ← IO.mkRef NameSet.empty
+  let emitted ← IO.mkRef NameSet.empty
+  let emittedCount ← IO.mkRef (0 : Nat)
+  let limits ← IO.mkRef (#[] : Array Name)
+  iterConsts ci.type (visitClosure env isLocal maxLocals visited emitted emittedCount limits)
+  for n in (← limits.get) do
+    emit s!"limit\t{toString n}"
+  let axVisited ← IO.mkRef NameSet.empty
+  let found ← IO.mkRef (#[] : Array Name)
+  iterConsts ci.type (collectAxioms env axVisited found)
+  match valueOf? ci with
+  | some b => iterConsts b (collectAxioms env axVisited found)
+  | none => pure ()
+  for n in (← found.get) do
+    emit s!"axiom\t{toString n}"
+  IO.println "PRFCLAIM|END|1"
+
+end ProofclaimProbe
+
+run_cmd do
+  let env ← Lean.getEnv
+  let declName : Name := String.toName {{theorem}}
+  let some ci := env.find? declName
+    | throwError "PRFCLAIM-DECL-NOT-FOUND|{declName}"
+  let locals : List Name := {{local_prefixes}}
+  let maxLocals : Nat := {{max_local_constants}}
+  let modName :=
+    match env.getModuleIdxFor? declName with
+    | some idx => env.header.moduleNames[idx.toNat]?
+    | none => none
+  let ranges ← Lean.findDeclarationRanges? declName
+  let span := ranges.map (fun r => (r.range.pos.line, r.range.endPos.line))
+  ProofclaimProbe.run env ci locals maxLocals modName span

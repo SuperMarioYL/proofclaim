@@ -1,0 +1,22 @@
+# Reviewer-authored prose checklist (proofclaim/claims@1).
+#
+# Each row is one sentence the announcement makes plus the Lean identifiers the
+# reviewer expects that sentence to be carried by. Proofclaim only checks
+# exact-name membership in the audited declaration's closure: it does not read
+# the paper, does not infer entailment, and never guesses a match. Rows with no
+# identifiers are `unmapped`; rows whose identifiers are all absent are
+# `missing`. Both stay in the labeled residual.
+schema: proofclaim/claims@1
+rows:
+  - id: announced-theorem
+    claim: "The repository declares the announced theorem as `Mini.claimed`."
+    identifiers: [Mini.claimed]
+  - id: hypothesis-definition
+    claim: "The theorem's hypothesis is the repository's own `RiemannHypothesis` definition, not an imported stand-in."
+    identifiers: [Mini.RiemannHypothesis]
+  - id: analytic-continuation
+    claim: "The formalization covers the analytic continuation of the zeta function to the critical strip."
+    identifiers: [RiemannZeta]
+  - id: informal-remark
+    claim: "The announcement says the argument follows Riemann's 1859 memoir."
+    identifiers: []

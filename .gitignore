@@ -1,0 +1,37 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+build/
+dist/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Lean build output produced by the audited project or `--build`
+.lake/
+_proofclaim/
+lake-manifest.json
+
+# OS and editor
+.DS_Store
+.idea/
+.vscode/
+
+# Local scratch and build control files
+.spawn.*
+.builder_*
+.build_metadata*
+.stage_*
+_build_ctx.json
+PUBLISH_BLOCKED.md
+BUILD_SETUP_NEXT_STEPS.md
+.claude/
+CLAUDE.md
+
+# Runtime config written by `proofclaim init` in the documented quickstart
+proofclaim.yaml
+proofclaim.yaml.tmp
