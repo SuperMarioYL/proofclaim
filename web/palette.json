@@ -1,0 +1,38 @@
+{
+  "mode": "auto",
+  "id": "e156e6-e76aa8-d8acf6-bd3517d1a8bf",
+  "identity": "https://github.com/supermarioyl/proofclaim",
+  "primary": "#e156e6",
+  "secondary": "#e76aa8",
+  "highlight": "#d8acf6",
+  "dark": {
+    "bg": "#0a0712",
+    "panel": "#13101f",
+    "code": "#130d1d",
+    "ink": "#f7eefd",
+    "muted": "#b19cc4",
+    "line": "#391841",
+    "primary": "#e156e6",
+    "secondary": "#e76aa8",
+    "highlight": "#d8acf6",
+    "accent": "#e156e6",
+    "buttonStart": "#b846bd",
+    "buttonEnd": "#b85486",
+    "buttonText": "#ffffff"
+  },
+  "light": {
+    "bg": "#fef9fe",
+    "panel": "#fef7fe",
+    "code": "#fdf3fd",
+    "ink": "#261630",
+    "muted": "#715e88",
+    "line": "#f6cbf7",
+    "primary": "#b043b4",
+    "secondary": "#af5180",
+    "highlight": "#826793",
+    "accent": "#b043b4",
+    "buttonStart": "#b846bd",
+    "buttonEnd": "#b85486",
+    "buttonText": "#ffffff"
+  }
+}

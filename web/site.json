@@ -1,0 +1,399 @@
+{
+  "schema": 3,
+  "name": "Proofclaim",
+  "github": "https://github.com/SuperMarioYL/proofclaim",
+  "palette": "auto",
+  "host": "proofclaim.lei6393.com",
+  "lang": {
+    "primary": "zh",
+    "toggle": true
+  },
+  "hero": {
+    "eyebrow": {
+      "zh": "Lean 声明一致性审计 · 离线 CLI · MIT 开源",
+      "en": "Lean statement-fidelity audit · offline CLI · MIT"
+    },
+    "headline": {
+      "zh": "先确认是公告的那条定理，\n再花时间读证明。",
+      "en": "Confirm it is the announced theorem,\nthen spend your time on the proof."
+    },
+    "sub": {
+      "zh": "Proofclaim 把 Lean 声明与一份独立编写的参考声明放在一起比较：规范化的陈述类型逐字节对照，局部定义闭包逐项做 sha256，公理与 sorry 只在 target 侧检查。它停在语法层——既不判断语义等价，也不判断命题本身是否为真。",
+      "en": "Proofclaim compares a Lean declaration with an independently written reference: canonical statement types byte for byte, every local definition in the closure by sha256, and axioms and sorry on the target side. It stops at syntax — it does not decide semantic equality, and it does not decide whether the theorem is true."
+    },
+    "href": "#quickstart",
+    "cta": {
+      "zh": "在 fixture 上跑一遍",
+      "en": "Run it on the fixture"
+    },
+    "ctaGithub": {
+      "zh": "在 GitHub 查看",
+      "en": "View on GitHub"
+    }
+  },
+  "advantages": [
+    {
+      "title": {
+        "zh": "看见 #check 看不见的替换",
+        "en": "See the substitution #check cannot see"
+      },
+      "body": {
+        "zh": "同名但更弱的定义不会让构建变红：外层类型仍然相同，也没有引入新公理，所以 #check 与 #print axioms 都会放行。Proofclaim 对闭包里每个 LOCAL: 常量的规范类型与定义体一起做 sha256。自带 fixture 正是这一组：statement: identical，definitions: mismatch (0/1 match)，verdict definitions-differ，exit 1。",
+        "en": "A same-name, weaker definition does not turn the build red. The outer type still matches and no new axiom appears, so #check and #print axioms both pass. Proofclaim hashes each LOCAL: constant's canonical type together with its body. The bundled fixture is exactly this pair: statement: identical, definitions: mismatch (0/1 match), verdict definitions-differ, exit 1."
+      },
+      "chips": [
+        "statement: identical",
+        "definitions 0/1",
+        "verdict exit 1"
+      ]
+    },
+    {
+      "title": {
+        "zh": "没检查过的东西不会被算成干净",
+        "en": "What was not checked is never reported as clean"
+      },
+      "body": {
+        "zh": "axioms、sorry、claims 都是三态：探针没跑就是 not-checked/false，计数是 null，而不是 0。每份报告都带 limits，至少写明规范形是语法层的；闭包超出预算、清单里 missing/unmapped 的行也留在残余里，只计数，不猜成覆盖。",
+        "en": "axioms, sorry and claims are tri-state: when no probe ran they are not-checked/false with null counts, never 0. Every report carries limits — at minimum the syntactic-canonicalizer rule — and a truncated closure or missing/unmapped claim rows stay in the labeled residual, counted rather than guessed into coverage."
+      },
+      "chips": [
+        "not-checked ≠ clean",
+        "limits on every report",
+        "residual stays labeled"
+      ]
+    },
+    {
+      "title": {
+        "zh": "不改声明，不联网，没有模型",
+        "en": "No edits to the statement, no network, no model"
+      },
+      "body": {
+        "zh": "一个 Python 进程完成全部工作；没有服务端、没有模型调用，运行时也不访问网络。探针写进被审计仓库的 _proofclaim/Probe.lean，运行完即删除，除非 --keep-probe。它不生成、修复或搜索证明；--build 是唯一会写 .lake/ 的模式。",
+        "en": "One Python process does the work: no server, no model call, and no network access at runtime. The probe is written to _proofclaim/Probe.lean inside the audited repository and removed after the run unless --keep-probe. It never generates, repairs or searches for proofs; --build is the only mode that writes .lake/."
+      },
+      "chips": [
+        "no network",
+        "no model",
+        "reports only"
+      ]
+    }
+  ],
+  "demo": {
+    "title": {
+      "zh": "一次录制的运行",
+      "en": "One recorded run"
+    },
+    "note": {
+      "zh": "录制于 2026-11-22，macOS arm64，Python 3.13.12，Lean 4.10.0；运行对象是仓库自带的合成 fixture。下面的命令与输出逐字来自 docs/demo-results.json，前两行的绝对路径取决于 checkout 位置。fixture 只证明代码路径与判定规则，不代表任何真实仓库的审计结论。",
+      "en": "Recorded on 2026-11-22 on macOS arm64 with Python 3.13.12 and Lean 4.10.0, against the repository's synthetic fixture. The commands and output below are copied verbatim from docs/demo-results.json; the absolute paths on the first two lines depend on the checkout. The fixture proves the code path and the verdict rules — not any real repository's audit result."
+    },
+    "source": "https://github.com/SuperMarioYL/proofclaim/blob/main/docs/demo-results.json",
+    "steps": [
+      {
+        "label": {
+          "zh": "构建 target",
+          "en": "Build the target"
+        },
+        "body": {
+          "zh": "在 tests/fixtures/target 里做一次真实构建，让探针读到本次源码编译出的 olean。日志里的 sorry 警告来自 fixture 中的 Mini.unproven，不是被审计的 Mini.claimed。",
+          "en": "Build tests/fixtures/target once so the probe reads oleans compiled from this checkout. The sorry warning in the log comes from Mini.unproven in the fixture, not from the audited Mini.claimed."
+        },
+        "image": "/assets/demo-0-light.svg",
+        "imageDark": "/assets/demo-0-dark.svg",
+        "command": "lake build",
+        "output": "info: proofclaim-target: no previous manifest, creating one from scratch\n⚠ [1/2] Built Mini\nwarning: ././././Mini.lean:26:8: declaration uses 'sorry'\nBuild completed successfully."
+      },
+      {
+        "label": {
+          "zh": "构建 reference",
+          "en": "Build the reference"
+        },
+        "body": {
+          "zh": "reference 只提供陈述与定义闭包，审计时不会被构建；但探针需要通过它自己的环境读取声明，所以先构建一次。",
+          "en": "The reference supplies only the statement and the definition closure and is never built by the audit itself; the probe still reads its declarations through the reference's own environment, so it is built once here."
+        },
+        "image": "/assets/demo-1-light.svg",
+        "imageDark": "/assets/demo-1-dark.svg",
+        "command": "lake build",
+        "output": "info: proofclaim-reference: no previous manifest, creating one from scratch\n✔ [1/2] Built Ref\nBuild completed successfully."
+      },
+      {
+        "label": {
+          "zh": "写入配置",
+          "en": "Write the config"
+        },
+        "body": {
+          "zh": "proofclaim init 发现 Lean 项目，把工具链、模块与默认检查参数写进 proofclaim.yaml（proofclaim/config@1）。它不会替你指定要审计的定理。",
+          "en": "proofclaim init discovers the Lean project and writes the toolchain, module and default checks into proofclaim.yaml (proofclaim/config@1). It does not choose which theorem to audit."
+        },
+        "image": "/assets/demo-2-light.svg",
+        "imageDark": "/assets/demo-2-dark.svg",
+        "command": "proofclaim init",
+        "output": "wrote proofclaim.yaml\nmodule: Mini\ntoolchain: leanprover/lean4:v4.10.0\ntheorem: unset (pass --theorem to inspect/audit)"
+      },
+      {
+        "label": {
+          "zh": "审计并判定",
+          "en": "Audit and decide"
+        },
+        "body": {
+          "zh": "target 的 RiemannHypothesis 是 ∀ n : Nat, n + 0 = n，reference 的是 ∀ n m : Nat, n + m = m + n。外层类型一致，所以 statement 相同；定义体不同，所以闭包哈希不匹配，verdict 是 definitions-differ，exit 1。",
+          "en": "The target's RiemannHypothesis is ∀ n : Nat, n + 0 = n; the reference's is ∀ n m : Nat, n + m = m + n. The outer types are identical, so the statement matches; the bodies differ, so the closure hashes do not, and the verdict is definitions-differ with exit 1."
+        },
+        "image": "/assets/demo-3-light.svg",
+        "imageDark": "/assets/demo-3-dark.svg",
+        "command": "proofclaim audit --theorem Mini.claimed --reference-repo ../reference --reference-decl Ref.reference",
+        "output": "target: /private/tmp/proofclaim-demo/tests/fixtures/target (module Mini, toolchain leanprover/lean4:v4.10.0)\nreference: /private/tmp/proofclaim-demo/tests/fixtures/reference (decl Ref.reference, module Ref, toolchain leanprover/lean4:v4.10.0)\ntheorem: Mini.claimed\nstatement: identical\n  target    (const \"LOCAL:RiemannHypothesis\" [])\n  reference (const \"LOCAL:RiemannHypothesis\" [])\ndefinitions: mismatch (0/1 match)\n  LOCAL:RiemannHypothesis  mismatch\n    target    sha256:341a6f8c255790bb6499126fc6a3f0f948ccaadf3aed9bcbbc76012c9965f003  Mini.RiemannHypothesis\n    reference sha256:3d122f057d3b452486ebb90baba33a7ec0b6f9176aeab9db32aa7a5735ceaf9c  Ref.RiemannHypothesis\naxioms: allowlisted (none)\nsorry: absent\nbuild: not-run\nclaims: 2/4 covered (partial 0, missing 1, unmapped 1)\nverdict: definitions-differ (exit 1)\nlimits: 7 item(s); see --out or --json"
+      }
+    ]
+  },
+  "quickstart": {
+    "title": {
+      "zh": "十分钟跑通",
+      "en": "Ten minutes to a verdict"
+    },
+    "body": {
+      "zh": "需要 Python 3.12+、由 elan 安装的 Lean 4 与 lake，以及 macOS 或 Linux；v0.1 不支持 Windows。v0.1 的录制运行使用 Lean 4.10.0，其他 Lean 版本没有经过验证。以下命令假定虚拟环境已激活；审计本身不需要网络。",
+      "en": "Requirements: Python 3.12+, Lean 4 and lake installed through elan, and macOS or Linux; v0.1 does not support Windows. The recorded v0.1 run uses Lean 4.10.0; other Lean versions are not verified. Every command below assumes the virtual environment is active, and the audit itself needs no network."
+    },
+    "steps": [
+      {
+        "title": {
+          "zh": "安装并确认版本",
+          "en": "Install and check the version"
+        },
+        "code": "git clone https://github.com/SuperMarioYL/proofclaim.git\ncd proofclaim\nuv venv\nsource .venv/bin/activate\nuv pip install -e .\nproofclaim --version"
+      },
+      {
+        "title": {
+          "zh": "确认工具链可见（缺失时 doctor 以 3 退出）",
+          "en": "Confirm the toolchain (doctor exits 3 when lean or lake is missing)"
+        },
+        "code": "proofclaim doctor"
+      },
+      {
+        "title": {
+          "zh": "构建自带 fixture（target 与 reference）",
+          "en": "Build the bundled fixtures (target and reference)"
+        },
+        "code": "cd tests/fixtures/target\nlake build\ncd ../reference\nlake build\ncd ../target"
+      },
+      {
+        "title": {
+          "zh": "发现项目并写入 proofclaim.yaml",
+          "en": "Discover the project and write proofclaim.yaml"
+        },
+        "code": "proofclaim init"
+      },
+      {
+        "title": {
+          "zh": "审计公告的定理",
+          "en": "Audit the announced theorem"
+        },
+        "code": "proofclaim audit --theorem Mini.claimed --reference-repo ../reference --reference-decl Ref.reference"
+      },
+      {
+        "title": {
+          "zh": "换成你自己的仓库（一次一条定理）",
+          "en": "Point it at your own repository (one theorem per run)"
+        },
+        "code": "cd /path/to/announced-repo\nproofclaim doctor\nproofclaim init --scan\nlake exe cache get   # only when mathlib is a dependency\nlake build\nproofclaim audit --reference-repo ../formal-conjectures --reference-decl Some.decl"
+      }
+    ]
+  },
+  "scene": {
+    "kind": "neon-graph",
+    "fallback": "/assets/scene-dark.svg",
+    "fallbackLight": "/assets/scene-light.svg",
+    "caption": {
+      "zh": "首屏是示意粒子图：target 与 reference 的陈述汇成同一条规范形，局部定义闭包逐项哈希后给出判定；真实计数与录制输出在下面的 Demo 里。",
+      "en": "An illustrative particle graph: the target and reference statements converge on one canonical form, each local definition is hashed, and the check yields a verdict. Exact counts and recorded output are in the demo below."
+    }
+  },
+  "story": {
+    "intro": {
+      "title": {
+        "zh": "构建绿了，不等于公告的定理被检查了。",
+        "en": "A green build does not mean the announced theorem was checked."
+      },
+      "body": {
+        "zh": "一条著名猜想的 Lean 仓库发布后，评审者通常只有两种读法：读散文，或者读 Lean。两种读法都容易漏掉同一种失败——外层类型不变，项目内的定义被换成一个更弱的版本。#check 比的是类型，#print axioms 看的是公理，构建也仍然是绿的；只有定义体本身能暴露这次替换。Proofclaim 把「这是不是同一条定理」拆成两件可复核的事：一条语法层的陈述规范形，和从陈述类型可达的局部定义闭包。散文声明留在评审者自己维护的 claims.yaml 里，映射不上的行如实计数。它不判断语义等价，也不读论文。",
+        "en": "When a famous conjecture arrives with a Lean repository attached, a reviewer has two ways to read it: the prose, or the Lean. Both can miss the same failure — the outer type is unchanged, but a definition inside the project has been replaced by a weaker one. #check compares types, #print axioms looks at axioms, and the build stays green; only the definition body exposes the substitution. Proofclaim turns \"is this the same theorem?\" into two reproducible checks: a syntactic normal form of the statement, and the local definition closure reachable from its type. Prose claims stay in the reviewer-authored claims.yaml, and rows that do not map are counted honestly. Proofclaim does not decide semantic equality, and it does not read the paper."
+      }
+    },
+    "sections": [
+      {
+        "title": {
+          "zh": "六步，顺序本身就是判定条件",
+          "en": "Six steps, and the order is part of the verdict"
+        },
+        "body": {
+          "zh": "doctor 确认 lean 与 lake 可见，缺失时以 3 退出；init 发现 lean-toolchain 与 lakefile，写出 proofclaim.yaml；build 是一次可选的真实 lake build（--build），它在探针之前运行，保证读到的是本次源码的 olean；inspect 只跑 target 侧，打印规范类型、定义闭包、公理与 sorry；audit 再读取独立 reference 的声明，做同样的规范化并逐项比较；最后按检查结果给出 verdict 与退出码。target 侧负责 statement、definitions、axioms、sorry、claims；reference 只提供 statement 与闭包，审计本身从不构建它。一次只审计一条定理。",
+          "en": "doctor confirms that lean and lake are visible and exits 3 when either is missing. init discovers lean-toolchain and the lakefile and writes proofclaim.yaml. build is an optional real lake build (--build) that runs before the probe, so the oleans read are the ones this checkout produced. inspect runs the target side only and prints the canonical type, the definition closure, axioms and sorry. audit then reads the independent reference's declaration, canonicalizes it the same way and compares entry by entry. The checks yield a verdict and an exit code. The target side owns statement, definitions, axioms, sorry and claims; the reference supplies only the statement and the closure, and the audit never builds it. One theorem per run."
+        },
+        "image": {
+          "light": "/assets/process-light.svg",
+          "dark": "/assets/process-dark.svg",
+          "alt": {
+            "zh": "Proofclaim 的六个有序阶段：doctor、init、build、inspect、audit、verdict；target 侧检查陈述、定义闭包、公理、sorry 与 claims，reference 侧只提供陈述与闭包。",
+            "en": "Proofclaim's six ordered stages — doctor, init, build, inspect, audit, verdict — with target-side checks for the statement, definition closure, axioms, sorry and claims, while the reference contributes only the statement and the closure."
+          },
+          "mobile": {
+            "light": "/assets/process-mobile-light.svg",
+            "dark": "/assets/process-mobile-dark.svg"
+          }
+        }
+      },
+      {
+        "title": {
+          "zh": "一个命令层，六个模块，一条长度前缀通道",
+          "en": "One command layer, six modules, one length-prefixed channel"
+        },
+        "body": {
+          "zh": "cli.py 解析参数并拥有退出码；config.py 读写 proofclaim/config@1；lean_project.py 发现项目、检查 olean 是否早于源码，并运行 lake env lean；probe.py 渲染 Lean 探针并解析 PRFCLAIM 帧；statement.py 生成规范形、在预算内走闭包并计算 sha256；claims.py 把清单行分类为 covered、partial、missing、unmapped；report.py 输出终端表格、Markdown 与 report@1 JSON。探针写到被审计仓库的 _proofclaim/Probe.lean，运行完即删除，除非 --keep-probe。Lean 与 Python 之间只有 PRFCLAIM|BEGIN|1、长度前缀帧、PRFCLAIM|END|1 这一条通道；载荷始终是本项目自己的序列化结果，而不是 pretty-printer 文本，所以定义体里的管道符或换行不会破坏解析。",
+          "en": "cli.py parses flags and owns the exit codes. config.py reads and writes proofclaim/config@1. lean_project.py discovers the project, checks whether an olean predates its source, and runs lake env lean. probe.py renders the Lean probe and parses PRFCLAIM frames. statement.py builds the canonical form, walks the closure within its budget and computes sha256. claims.py classifies checklist rows as covered, partial, missing or unmapped. report.py renders the terminal table, the Markdown note and report@1 JSON. The probe is written to _proofclaim/Probe.lean inside the audited repository and removed after the run unless --keep-probe. The only channel between Lean and Python is PRFCLAIM|BEGIN|1, one length-prefixed frame per value, PRFCLAIM|END|1; every payload is this project's own serializer output rather than pretty-printer text, so a pipe or a newline inside a body cannot desynchronize the reader."
+        },
+        "image": {
+          "light": "/assets/architecture-light.svg",
+          "dark": "/assets/architecture-dark.svg",
+          "alt": {
+            "zh": "同一 Python 进程内的命令层 cli.py 与六个模块：config、lean_project、probe、statement、claims、report；探针经 lake env lean 以长度前缀帧回报，输出 proofclaim.yaml、终端表格、report@1 JSON 与 Markdown 复核笔记。",
+            "en": "Proofclaim's command layer cli.py and six modules — config, lean_project, probe, statement, claims, report — in one Python process, with the probe reporting length-prefixed frames through lake env lean, producing proofclaim.yaml, a terminal table, report@1 JSON and a Markdown review note."
+          },
+          "mobile": {
+            "light": "/assets/architecture-mobile-light.svg",
+            "dark": "/assets/architecture-mobile-dark.svg"
+          }
+        }
+      },
+      {
+        "title": {
+          "zh": "输入由你提供，输出可以被 CI 直接消费",
+          "en": "You supply the inputs; CI can consume the outputs"
+        },
+        "body": {
+          "zh": "一次审计的输入是：一个 Lean 4 项目（lean-toolchain、lakefile、已编译的 olean）、proofclaim.yaml（proofclaim/config@1）、评审者维护的 claims.yaml（proofclaim/claims@1），以及一个独立编写、使用相同工具链与 mathlib revision 的 reference 仓库。输出有三种：终端表格、report@1 JSON（schema 随包发布，便于 CI 校验），以及一份带闭包表与并排定义体的 Markdown 复核笔记。退出码把判定固定下来：0 表示 declaration-verified 或 fully-verified，1 表示陈述或定义不一致，2 是用法错误，3 是 unauditable。任何能读 JSON 与退出码的 CI 都可以按这个接口消费结果；批量审计请循环调用，一次一条定理。",
+          "en": "One audit takes four inputs: a Lean 4 project (lean-toolchain, lakefile, compiled oleans), proofclaim.yaml (proofclaim/config@1), the reviewer-authored claims.yaml (proofclaim/claims@1), and an independently written reference repository on the same toolchain and mathlib revision. It produces three outputs: a terminal table, report@1 JSON (the schema ships with the package for CI validation), and a Markdown review note with the closure table and side-by-side definition bodies. Exit codes pin the verdict down: 0 for declaration-verified or fully-verified, 1 when the statement or a definition differs, 2 for usage errors, 3 for unauditable. Any CI that can read JSON and an exit code can consume the result; batch audits are a loop, one theorem per call."
+        },
+        "image": {
+          "light": "/assets/integrations-light.svg",
+          "dark": "/assets/integrations-dark.svg",
+          "alt": {
+            "zh": "Proofclaim 的输入与产物：Lean 4 项目、proofclaim.yaml、claims.yaml 与独立参考仓库进入审计，输出 report@1 JSON、Markdown 复核笔记和退出码 0–3；边界条注明语法层设计、无 LLM、无网络、无证明搜索、不修改仓库。",
+            "en": "Proofclaim's inputs and outputs: a Lean 4 project, proofclaim.yaml, claims.yaml and an independent reference repository feed the audit, which emits report@1 JSON, a Markdown review note and exit codes 0–3, with a boundary strip noting the syntax-level design, no LLM, no network, no proof search and no repository mutation."
+          },
+          "mobile": {
+            "light": "/assets/integrations-mobile-light.svg",
+            "dark": "/assets/integrations-mobile-dark.svg"
+          }
+        }
+      }
+    ],
+    "details": [
+      {
+        "title": {
+          "zh": "proofclaim.yaml：唯一的可编辑状态",
+          "en": "proofclaim.yaml: the only editable state"
+        },
+        "body": {
+          "zh": "proofclaim init 写出的 proofclaim.yaml（proofclaim/config@1）包含工具链、模块、定理名、局部常量前缀、闭包预算、公理白名单与 reference 位置。命令行参数覆盖同名配置；audit 在没有配置文件时也能运行，它会按 init 的默认值补全，并在 limits 里说明这次回退。",
+          "en": "proofclaim.yaml (proofclaim/config@1), written by proofclaim init, holds the toolchain, module, theorem name, local-constant prefixes, closure budget, axiom allowlist and reference location. Command-line flags override the same values. audit also works without a config file: it falls back to exactly the defaults init would write and says so in limits."
+        },
+        "code": "schema: \"proofclaim/config@1\"\ntoolchain: \"leanprover/lean4:v4.10.0\"   # copied from lean-toolchain\nmodule: \"Mini\"\ntheorem: null                            # --theorem overrides; null with no flag is a usage error\nlocal_prefixes: [\"Mini\"]                 # prefixes renamed to LOCAL:\nmax_local_constants: 200                 # closure budget\naxiom_allowlist: [\"propext\", \"Classical.choice\", \"Quot.sound\"]\nclaims: \"claims.yaml\"                    # relative to this file\nreference:\n  repo: null                             # --reference-repo overrides\n  decl: null                             # --reference-decl overrides"
+      },
+      {
+        "title": {
+          "zh": "claims.yaml：评审者写的清单",
+          "en": "claims.yaml: the reviewer's checklist"
+        },
+        "body": {
+          "zh": "claims.yaml（proofclaim/claims@1）由评审者维护，Proofclaim 不生成也不改写它。每一行是一句公告里的说法加上评审者认为承载它的 Lean 标识符；匹配只做精确名字对照，不读论文、不推断蕴含。没有标识符的行记为 unmapped，标识符都不在闭包里的行记为 missing；两者都留在残余里。fixture 的四行得到 2/4 covered，其中 1 行 missing、1 行 unmapped。",
+          "en": "claims.yaml (proofclaim/claims@1) is maintained by the reviewer; Proofclaim neither generates nor rewrites it. Each row is one sentence from the announcement plus the Lean identifiers the reviewer expects to carry it. Matching is exact-name membership only: the paper is never read and entailment is never inferred. A row with no identifiers is unmapped; a row whose identifiers are all absent from the closure is missing. Both stay in the residual. The fixture's four rows come out 2/4 covered, with 1 missing and 1 unmapped."
+        },
+        "code": "schema: proofclaim/claims@1\nrows:\n  - id: announced-theorem\n    claim: \"The repository declares the announced theorem as `Mini.claimed`.\"\n    identifiers: [Mini.claimed]\n  - id: hypothesis-definition\n    claim: \"The theorem's hypothesis is the repository's own `RiemannHypothesis` definition, not an imported stand-in.\"\n    identifiers: [Mini.RiemannHypothesis]\n  - id: analytic-continuation\n    claim: \"The formalization covers the analytic continuation of the zeta function to the critical strip.\"\n    identifiers: [RiemannZeta]\n  - id: informal-remark\n    claim: \"The announcement says the argument follows Riemann's 1859 memoir.\"\n    identifiers: []"
+      },
+      {
+        "title": {
+          "zh": "报告格式：proofclaim/report@1",
+          "en": "Report format: proofclaim/report@1"
+        },
+        "body": {
+          "zh": "audit --json 打印一份 report@1 文档：verdict、reason、每个检查的 checks，以及永远非空的 limits。除这四个顶层字段外不允许其他字段。axioms.state、sorry.state 与 claims.checked 是三态设计，没跑探针时绝不会把「没检查」读成「干净」。下面的代码块就是这次录制运行的 JSON 输出。",
+          "en": "audit --json prints one report@1 document: verdict, reason, the per-check checks, and a limits array that is never empty. No other top-level fields are allowed. axioms.state, sorry.state and claims.checked are tri-state, so a check that did not run is never read as clean. The code block is the JSON output of this recorded run."
+        },
+        "code": "{\n  \"schema\": \"proofclaim/report@1\",\n  \"verdict\": \"definitions-differ\",\n  \"reason\": null,\n  \"checks\": {\n    \"statement\": {\n      \"state\": \"identical\",\n      \"target\": \"(const \\\"LOCAL:RiemannHypothesis\\\" [])\",\n      \"reference\": \"(const \\\"LOCAL:RiemannHypothesis\\\" [])\"\n    },\n    \"definitions\": {\n      \"state\": \"mismatch\",\n      \"entries\": [\n        {\n          \"name\": \"LOCAL:RiemannHypothesis\",\n          \"state\": \"mismatch\",\n          \"target_sha256\": \"341a6f8c255790bb6499126fc6a3f0f948ccaadf3aed9bcbbc76012c9965f003\",\n          \"reference_sha256\": \"3d122f057d3b452486ebb90baba33a7ec0b6f9176aeab9db32aa7a5735ceaf9c\"\n        }\n      ]\n    },\n    \"axioms\": {\n      \"scope\": \"target\",\n      \"state\": \"checked\",\n      \"list\": [],\n      \"allowlisted\": true,\n      \"violations\": []\n    },\n    \"sorry\": {\n      \"scope\": \"target\",\n      \"state\": \"absent\",\n      \"hits\": []\n    },\n    \"build\": {\n      \"state\": \"not-run\",\n      \"exit_code\": null,\n      \"log_tail\": null\n    },\n    \"claims\": {\n      \"checked\": true,\n      \"covered\": 2,\n      \"partial\": 0,\n      \"missing\": 1,\n      \"unmapped\": 1,\n      \"total\": 4,\n      \"coverage\": \"2/4\"\n    }\n  },\n  \"limits\": [\n    \"canonical form is syntactic: de Bruijn indices, explicit universes and `LOCAL:<basename>` renaming only. There is no whnf, zeta or delta reduction, so definitionally equal statements written differently can read as `differs`.\",\n    \"`sorry` is a lexical `\\\\bsorry\\\\b` scan of the audited declaration's source span, not a whole-module or transitive scan.\",\n    \"axioms are collected on the target side only; a published reference may legitimately rest on `sorry`, so the reference is not axiom-checked.\",\n    \"the definition closure is budgeted: constants past `max_local_constants` are reported under `limits`, not hashed.\",\n    \"no rename or notation reconciliation: a differently named reference constant reads as a difference for human review.\",\n    \"claims residual: 1 missing and 1 unmapped row(s) are counted and printed, never guessed into coverage.\",\n    \"reference local prefixes: Ref (the root module plus the namespaces enclosing the reference declaration, found by a lexical source scan).\"\n  ]\n}"
+      },
+      {
+        "title": {
+          "zh": "退出码：把判定接进 CI",
+          "en": "Exit codes: wiring the verdict into CI"
+        },
+        "body": {
+          "zh": "退出码只表达报告能支持的结论。0 覆盖 declaration-verified 与 fully-verified；1 是 statement-differs 或 definitions-differ；2 是用法错误，不会产出 JSON 文档；3 是 unauditable，reason 会指出被卡住的是哪一项检查或前置条件。",
+          "en": "Exit codes state only what the report supports. 0 covers declaration-verified and fully-verified. 1 is statement-differs or definitions-differ. 2 is a usage error and produces no JSON document. 3 is unauditable, with reason naming the check or precondition that blocked a verdict."
+        },
+        "code": "0  declaration-verified or fully-verified\n1  statement-differs or definitions-differ\n2  usage error: no project, no theorem, no reference, unreadable config\n3  unauditable: a check is unverifiable or a precondition failed; reason names it"
+      },
+      {
+        "title": {
+          "zh": "limits 要和 verdict 一起读",
+          "en": "Read limits next to the verdict"
+        },
+        "body": {
+          "zh": "每份报告至少包含语法层规范形这一条限制。单次运行还会追加本次实际发生的限制：闭包被截断、LOCAL: basename 冲突、claims 文件缺失、参考声明不存在，或配置发生回退。把这些限制丢掉，verdict 就失去了适用范围；消费方应当把 limits 与判定一起展示。",
+          "en": "Every report carries at least the syntactic-canonicalizer limit. A given run adds the limits it actually hit: a truncated closure, a LOCAL: basename collision, an absent claims file, a missing reference declaration, or a configuration fallback. Dropping them strips the verdict of its scope; consumers should print limits next to the verdict."
+        }
+      }
+    ]
+  },
+  "limitations": [
+    {
+      "zh": "规范形是语法层的。它只做 de Bruijn 索引、显式 universe 与 LOCAL:<basename> 重命名，不做 whnf、zeta 或 delta 归约；拼写不同但定义相等的陈述会被报成 differs。这不是语义等价判定。",
+      "en": "The canonical form is syntactic. It applies de Bruijn indices, explicit universes and LOCAL:<basename> renaming only — no whnf, zeta or delta reduction — so definitionally equal statements written differently can read as differs. This is not a semantic-equality decision."
+    },
+    {
+      "zh": "declaration-verified 只表示声明层面与参考一致，且公理、sorry 检查都完成并通过；它不表示数学命题为真，也不表示证明正确。想要更强的 fully-verified，还需要一次绿色构建，并且清单里没有 missing/unmapped 行。",
+      "en": "declaration-verified means the declaration matches the reference and the axiom and sorry checks completed and passed. It does not mean the mathematical proposition is true, and it does not mean the proof is correct. fully-verified additionally requires a green build and no missing/unmapped claim rows."
+    },
+    {
+      "zh": "一次只审计一条定理。批量审计请在 CI 里循环调用，v0.1 没有多定理入口。",
+      "en": "One theorem per run. Batch audits belong in a CI loop; v0.1 has no multi-theorem entry point."
+    },
+    {
+      "zh": "公理与 sorry 只在 target 侧检查。reference 可能合法地依赖 sorry，因此不检查它的公理；sorry 是对被审计声明源码区间的词法 \\bsorry\\b 扫描，不是整模块或传递依赖扫描，导入的 sorry 由公理检查以 sorryAx 捕捉。",
+      "en": "Axioms and sorry are checked on the target side only. A published reference may legitimately rest on sorry, so its axioms are not checked. The sorry check is a lexical \\bsorry\\b scan of the audited declaration's own source span, not a whole-module or transitive scan; an imported sorry is caught separately by the axiom check as sorryAx."
+    },
+    {
+      "zh": "定义闭包有预算：超过 max_local_constants（默认 200）的常量只写进 limits，不参与哈希。v0.1 也不做重命名或 notation 和解，名字不同的参考常量只会被报成差异，交给人工复核；证明项不参与闭包哈希。",
+      "en": "The definition closure is budgeted: constants past max_local_constants (default 200) are reported under limits and not hashed. v0.1 also does no rename or notation reconciliation, so a differently named reference constant reads as a difference for human review. Proof terms are excluded from the closure hash."
+    },
+    {
+      "zh": "参考声明必须由你提供：一个独立编写、工具链与 mathlib revision 都相同的 reference 仓库，以及其中的声明名。Proofclaim 不自带语料、不下载参考、也不推断应该拿哪条声明来比。",
+      "en": "You must supply the reference: an independently written repository on the same toolchain and mathlib revision, plus the declaration name inside it. Proofclaim ships no corpus, fetches no reference, and does not infer which declaration should be compared."
+    },
+    {
+      "zh": "跨 Lean 工具链或跨 mathlib revision 的比较不会给出判定：报告以 reason: toolchain-mismatch 结束，不运行探针，相关检查记为 unverifiable 或 not-checked。v0.1 只支持 macOS 与 Linux；Windows 支持、预编译二进制与 Docker 镜像都不在 v0.1 内。",
+      "en": "Comparing across Lean toolchains or mathlib revisions yields no verdict: the report ends with reason: toolchain-mismatch, no probe runs, and the affected checks read unverifiable or not-checked. v0.1 supports macOS and Linux only; Windows support, prebuilt binaries and a Docker image are not part of v0.1."
+    }
+  ],
+  "cta": {
+    "headline": {
+      "zh": "在花一小时读证明之前，\n先花十分钟确认声明。",
+      "en": "Before an hour on the proof,\nspend ten minutes on the statement."
+    },
+    "sub": {
+      "zh": "先在自带 fixture 上跑通一次，再把同一条命令指向你自己的仓库。",
+      "en": "Run it once on the bundled fixture, then point the same command at your own repository."
+    },
+    "button": {
+      "zh": "在 GitHub 查看源码",
+      "en": "Read the source on GitHub"
+    }
+  },
+  "footer": {
+    "tag": {
+      "zh": "Lean 声明一致性审计器，MIT 开源。一个进程，没有模型、没有服务端，运行时无网络。",
+      "en": "A Lean statement-fidelity auditor, MIT-licensed. One process, no model, no server, no network at runtime."
+    }
+  }
+}

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" width="760" height="300" role="img" aria-labelledby="demo2d-title demo2d-desc" data-palette="e156e6-e76aa8-d8acf6-bd3517d1a8bf">
+<title id="demo2d-title">Proofclaim demo, 03 - INIT (dark)</title>
+<desc id="demo2d-desc">Write proofclaim.yaml. Recorded commands and output are shown verbatim in the demo on the site.</desc><style>
+text { font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif; }
+.mono { font-family: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace; }
+@media (prefers-reduced-motion: reduce) { .dash, .pulse { animation: none !important; stroke-dashoffset: 0 !important; opacity: 1 !important; } }
+.dash { stroke-dasharray: 5 8; animation: dash 5.5s linear infinite; }
+.pulse { animation: pulse 6s ease-in-out infinite; }
+@keyframes dash { to { stroke-dashoffset: -52; } }
+@keyframes pulse { 0%,100% { opacity: .45 } 50% { opacity: 1 } }
+</style><defs>
+<radialGradient id="demo2d-glow" cx="50%" cy="42%" r="62%">
+  <stop offset="0" stop-color="#e156e6" stop-opacity="0.2"/>
+  <stop offset="0.55" stop-color="#e76aa8" stop-opacity="0.05"/>
+  <stop offset="1" stop-color="#0a0712" stop-opacity="0"/>
+</radialGradient>
+<pattern id="demo2d-grid" width="40" height="40" patternUnits="userSpaceOnUse">
+  <path d="M40 0H0V40" fill="none" stroke="#391841" stroke-width="1" opacity="0.55"/>
+</pattern>
+<marker id="demo2d-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+  <path d="M0 0L10 5L0 10z" fill="#e156e6"/>
+</marker>
+</defs><rect width="760" height="300" fill="#0a0712"/><rect width="760" height="300" fill="url(#demo2d-grid)" opacity="0.45"/><rect width="760" height="300" fill="url(#demo2d-glow)"/><rect x="18" y="18" width="724" height="264" rx="12" fill="#13101f" stroke="#391841" opacity="0.96"/><text x="40" y="48" class="mono" font-size="9.5" font-weight="400" text-anchor="start" letter-spacing="1.6" fill="#e156e6">03 · INIT</text><text x="40" y="72" font-size="17" font-weight="700" text-anchor="start" letter-spacing="0" fill="#f7eefd">Write proofclaim.yaml</text><rect x="34" y="84" width="462" height="186" rx="9" fill="#130d1d" stroke="#391841"/><rect x="34" y="84" width="462" height="28" rx="9" fill="#391841" opacity="0.35"/><text x="46" y="102" class="mono" font-size="8" font-weight="400" text-anchor="start" letter-spacing="0" fill="#b19cc4">● ● ●</text><text x="484" y="102" class="mono" font-size="8" font-weight="400" text-anchor="end" letter-spacing="0" fill="#b19cc4">proofclaim</text><text x="48" y="136" class="mono" font-size="11" font-weight="400" text-anchor="start" letter-spacing="0" fill="#e156e6">$ proofclaim init</text><text x="48" y="160" class="mono" font-size="11" font-weight="400" text-anchor="start" letter-spacing="0" fill="#f7eefd">wrote proofclaim.yaml</text><text x="48" y="184" class="mono" font-size="11" font-weight="400" text-anchor="start" letter-spacing="0" fill="#b19cc4">module: Mini</text><text x="48" y="208" class="mono" font-size="11" font-weight="400" text-anchor="start" letter-spacing="0" fill="#b19cc4">toolchain: leanprover/lean4:v4.10.0</text><text x="48" y="232" class="mono" font-size="11" font-weight="400" text-anchor="start" letter-spacing="0" fill="#b19cc4">theorem: unset (pass --theorem)</text><rect x="508" y="84" width="218" height="186" rx="9" fill="#130d1d" stroke="#391841"/><text x="520" y="106" class="mono" font-size="9" font-weight="400" text-anchor="start" letter-spacing="1.2" fill="#b19cc4">CONFIG</text><text x="520" y="128" font-size="9.8" font-weight="400" text-anchor="start" letter-spacing="0" fill="#b19cc4">proofclaim/config@1</text><text x="520" y="150" font-size="9.8" font-weight="400" text-anchor="start" letter-spacing="0" fill="#b19cc4">flags override values</text><text x="520" y="172" font-size="9.8" font-weight="400" text-anchor="start" letter-spacing="0" fill="#b19cc4">audit also runs without it</text><text x="520" y="194" font-size="9.8" font-weight="400" text-anchor="start" letter-spacing="0" fill="#e156e6">exit 0</text></svg>
