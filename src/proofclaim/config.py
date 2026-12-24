@@ -8,6 +8,7 @@ here, next to the loader, because this module is its single owner.
 from __future__ import annotations
 
 import json
+import os
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -24,7 +25,7 @@ DEFAULT_CLAIMS_FILE = "claims.yaml"
 
 
 class ConfigError(Exception):
-    """The config file is missing, unreadable, or does not match config@1."""
+    """The config file is missing, unreadable, unwritable, or not config@1."""
 
 
 CONFIG_SCHEMA: dict[str, Any] = {
@@ -99,12 +100,14 @@ def load_config(path: Path) -> Config:
     """Read and validate a config file.
 
     Raises:
-        ConfigError: the file is absent, not YAML, or violates config@1.
+        ConfigError: the file is absent, unreadable, not UTF-8, not YAML, or
+            violates config@1.
     """
     try:
         text = path.read_text(encoding="utf-8")
-    except OSError as exc:
-        raise ConfigError(f"cannot read {path}: {exc.strerror or exc}") from exc
+    except (OSError, UnicodeDecodeError) as exc:
+        reason = getattr(exc, "strerror", None) or str(exc)
+        raise ConfigError(f"cannot read {path}: {reason}") from exc
 
     try:
         data = yaml.safe_load(text)
@@ -169,7 +172,35 @@ def render_config(config: Config) -> str:
 
 
 def write_config(path: Path, config: Config) -> None:
-    """Write a config file atomically enough for a CLI: temp file, then rename."""
+    """Write a config file atomically enough for a CLI: temp file, then rename.
+
+    The temp path is opened with ``O_CREAT | O_EXCL | O_NOFOLLOW`` so a
+    pre-existing symlink or file at ``proofclaim.yaml.tmp`` cannot redirect the
+    write; the caller gets a ConfigError instead of writing through it.
+    """
     tmp = path.with_name(path.name + ".tmp")
-    tmp.write_text(render_config(config), encoding="utf-8")
-    tmp.replace(path)
+    rendered = render_config(config).encode("utf-8")
+    flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW
+    try:
+        fd = os.open(tmp, flags, 0o666)
+    except FileExistsError as exc:
+        raise ConfigError(
+            f"refusing to write {tmp}: a file or symlink already exists there; "
+            "remove it and retry"
+        ) from exc
+    except OSError as exc:
+        raise ConfigError(
+            f"cannot write {tmp}: {exc.strerror or exc}"
+        ) from exc
+    try:
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(rendered)
+        tmp.replace(path)
+    except OSError as exc:
+        try:
+            tmp.unlink(missing_ok=True)
+        except OSError:
+            pass
+        raise ConfigError(
+            f"cannot write {path}: {exc.strerror or exc}"
+        ) from exc

@@ -77,8 +77,9 @@ class ClaimRowResult:
 class ClaimsCheck:
     """The labeled residual. `coverage` is covered rows over all rows.
 
-    `checked` is false when no probe ran, so the counts are unknown rather than
-    a clean 0/0; `to_json` then serializes every count as null.
+    `checked` is false when the checklist was not classified — either no probe
+    ran or the claims file was absent — so the counts are unknown rather than a
+    clean 0/0; `to_json` then serializes every count as null.
     """
 
     results: tuple[ClaimRowResult, ...] = ()
@@ -141,11 +142,18 @@ def load_claims(path: Path) -> tuple[ClaimRow, ...]:
     """Read and validate claims@1.
 
     Raises:
-        FileNotFoundError: no claims file was written. Callers treat that as
-            "no prose rows", not as an error.
-        ClaimsError: the file exists but is not valid claims@1.
+        FileNotFoundError: no claims file was written. Callers report the
+            claims check as not checked (never as a clean 0/0 or a parse error).
+        ClaimsError: the file exists but cannot be read as UTF-8 or is not
+            valid claims@1.
     """
-    text = path.read_text(encoding="utf-8")
+    try:
+        text = path.read_text(encoding="utf-8")
+    except FileNotFoundError:
+        raise
+    except (OSError, UnicodeDecodeError) as exc:
+        reason = getattr(exc, "strerror", None) or str(exc)
+        raise ClaimsError(f"cannot read {path}: {reason}") from exc
     try:
         data = yaml.safe_load(text)
     except yaml.YAMLError as exc:

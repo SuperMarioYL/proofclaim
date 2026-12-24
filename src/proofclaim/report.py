@@ -257,7 +257,7 @@ class AuditReport:
             )
 
         if not self.claims.checked:
-            _field(console, "claims", "not checked (no probe was run)")
+            _field(console, "claims", "not checked (no claim rows were classified)")
         else:
             _field(
                 console,
@@ -411,7 +411,7 @@ class AuditReport:
                 "",
                 "## claims — not checked",
                 "",
-                "not checked: no probe was run, so no claim rows were classified.",
+                "not checked: no claim rows were classified.",
             ]
         else:
             lines += [
