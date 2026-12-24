@@ -110,15 +110,15 @@
 
     <g class="breathe">
       <rect x="766" y="234" width="170" height="20" rx="4" fill="#130d1d"/>
-      <text class="mono" x="774" y="248" fill="#b19cc4" font-size="10.5">target    341a6f8c…c9965f003</text>
+      <text class="mono" x="774" y="248" fill="#b19cc4" font-size="10">target    341a6f8c…c9965f003</text>
       <rect x="944" y="234" width="172" height="20" rx="4" fill="#130d1d"/>
-      <text class="mono" x="952" y="248" fill="#b19cc4" font-size="10.5">reference 3d122f05…75ceaf9c</text>
+      <text class="mono" x="949" y="248" fill="#b19cc4" font-size="10">reference 3d122f05…75ceaf9c</text>
     </g>
 
     <line x1="766" y1="268" x2="1116" y2="268" stroke="#391841" stroke-width="1"/>
-    <rect x="766" y="280" width="258" height="18" rx="9" fill="#2A1220" stroke="#6B2333"/>
-    <text class="mono" x="779" y="293" fill="#FF9AA5" font-size="11.5">verdict definitions-differ · exit 1</text>
-    <text class="mono" x="1036" y="293" fill="#b19cc4" font-size="11">axioms ✓  sorry ✓</text>
+    <rect x="766" y="280" width="240" height="18" rx="9" fill="#2A1220" stroke="#6B2333"/>
+    <text class="mono" x="779" y="293" fill="#FF9AA5" font-size="10.5">verdict definitions-differ · exit 1</text>
+    <text class="mono" x="1116" y="293" fill="#b19cc4" font-size="10.5" text-anchor="end">axioms ✓  sorry ✓</text>
 
     <line x1="742" y1="70" x2="1140" y2="70" stroke="url(#cardedge)" stroke-width="1" class="scan"/>
   </g>
