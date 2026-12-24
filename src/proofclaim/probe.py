@@ -63,6 +63,16 @@ class ProbeResult:
     axioms: tuple[str, ...]
     limits: tuple[str, ...]
 
+    @property
+    def closure_truncated(self) -> bool:
+        """True when the closure walk stopped at `max_local_constants`.
+
+        The probe emits one `limit` frame for each reachable local constant it
+        did not walk, so a non-empty `limits` means the closure is incomplete
+        and no verified verdict can rest on it.
+        """
+        return bool(self.limits)
+
 
 def definition_hash(canonical_type: str, canonical_body: str | None = None) -> str:
     """sha256 of a canonical type, plus the canonical body when there is one."""
