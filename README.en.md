@@ -11,7 +11,7 @@
 A command-line auditor for mathematical reviewers: it reads Lean declarations and build artifacts, compares canonical statement types and a hashed local definition closure, and labels everything it cannot decide as an explicit residual.
 
 [![CI](https://github.com/SuperMarioYL/proofclaim/actions/workflows/ci.yml/badge.svg)](https://github.com/SuperMarioYL/proofclaim/actions/workflows/ci.yml)
-[![version](https://img.shields.io/badge/version-0.1.0-3F5BF6)](https://github.com/SuperMarioYL/proofclaim/releases)
+[![version](https://img.shields.io/badge/version-0.2.0-3F5BF6)](https://github.com/SuperMarioYL/proofclaim/releases)
 [![Python](https://img.shields.io/badge/python-3.12%2B-3F5BF6?logo=python&logoColor=white)](https://www.python.org/)
 [![Lean](https://img.shields.io/badge/Lean-4.10-0891B2)](https://lean-lang.org/)
 [![License](https://img.shields.io/badge/license-MIT-3F5BF6)](./LICENSE)
@@ -36,11 +36,11 @@ When a famous conjecture arrives with a Lean repository attached, a reviewer has
 The audit unit is a **statement normal form plus its local definition closure**:
 
 - **Statement**: each side's `Expr` goes through one serializer — de Bruijn indices, explicit universes, binder names dropped, project-local constants renamed `LOCAL:<basename>` — and the two strings are compared byte for byte.
-- **Definition closure**: walk the local constants reachable from the theorem's type; for each `def`/`opaque`, hash the canonical type together with the canonical body. Proof terms are excluded.
-- **Axioms and sorry**: collect axioms on the target side only (a published reference may legitimately rest on `sorry`), then run a lexical `\bsorry\b` scan over the target declaration's source span.
+- **Definition closure**: walk the local constants reachable from the theorem's type; for each `def`/`opaque`, hash the canonical type together with the canonical body, and for each `inductive`/`structure` include its constructor signatures in the hash. Proof terms are excluded. A constant counts as project-local when its defining module is one of the project's own source modules, not by a namespace-prefix guess alone.
+- **Axioms and sorry**: collect axioms on the target side only (a published reference may legitimately rest on `sorry`; dependencies inside constructor and field types are walked too), then run a lexical `\bsorry\b` scan over the target declaration's source span.
 - **Prose residual**: `claims.yaml` is the reviewer's own checklist, matched by exact identifier name. The paper is never read, entailment is never inferred, and rows that do not map are counted as a residual.
 
-This is not semantic equality. The canonical form is syntactic: no `whnf`, zeta or delta reduction, so two definitionally equal statements written differently read as `differs`. Every report says so in `limits`. Proofclaim never generates, repairs or searches for proofs, and it does not modify the audited repository (`--build` is the one mode that writes `.lake/`).
+This is not semantic equality. The canonical form is syntactic: no `whnf`, zeta or delta reduction, so two definitionally equal statements written differently read as `differs`. Every report says so in `limits`. Proofclaim never generates, repairs or searches for proofs, and it does not modify the audited repository (`--build` is the one mode that writes `.lake/`). A symlink at `_proofclaim`, the config temp path or the `--out` target is refused rather than followed. When the definition-closure walk is truncated at `max_local_constants`, the verdict becomes `unauditable`/`closure-truncated` instead of verifying an incomplete closure.
 
 In agent-tooling terms, this is the statement-fidelity auditor in that lineage: the same conversation as [NousResearch/hermes-agent](https://github.com/NousResearch/hermes-agent), but pointed at review rather than action. Its inputs are a prose checklist, Lean declarations and build artifacts; its output is one reproducible verdict.
 
@@ -68,7 +68,7 @@ Source entry points: [cli.py](src/proofclaim/cli.py) · [config.py](src/proofcla
 
 ## <img src="assets/icons/rocket.svg" width="20" alt=""> Installation
 
-Requirements: Python 3.12+, Lean 4 and `lake` installed through [elan](https://leanprover-community.github.io/install/project.html), and macOS or Linux. Windows is not supported in v0.1.
+Requirements: Python 3.12+, Lean 4 and `lake` installed through [elan](https://leanprover-community.github.io/install/project.html), and macOS or Linux. Windows is not supported currently.
 
 ```bash
 git clone https://github.com/SuperMarioYL/proofclaim.git
@@ -159,7 +159,7 @@ One theorem per run. Batch audits belong in a CI loop.
 | Command | What it does |
 | --- | --- |
 | `proofclaim doctor` | Print `lean`/`lake` versions; exit 3 when missing. |
-| `proofclaim init [--theorem NAME] [--scan] [--force]` | Discover the Lean project and write `proofclaim.yaml` (`proofclaim/config@1`). `--scan` lists candidates. |
+| `proofclaim init [--theorem NAME] [--scan] [--force]` | Discover the Lean project and write `proofclaim.yaml` (`proofclaim/config@1`). `--scan` lists candidates; `--theorem` also records the namespaces enclosing that theorem. |
 | `proofclaim inspect --theorem NAME [--keep-probe]` | Target side only: canonical type, definition closure, axioms and `sorry` status. |
 | `proofclaim audit [--theorem NAME] [--reference-repo DIR] [--reference-decl NAME] [--json] [--out FILE] [--build]` | Compare against an independent reference declaration; terminal table, JSON or Markdown. |
 | `proofclaim --version` | Print the installed version. |
@@ -172,7 +172,7 @@ Exit codes:
 | --- | --- |
 | `0` | `declaration-verified` or `fully-verified`. |
 | `1` | `statement-differs` or `definitions-differ`. |
-| `2` | Usage error: no project, no theorem, no reference, unreadable config. |
+| `2` | Usage error: no project, no theorem, no reference, unreadable config or claims file (including non-UTF-8 input). |
 | `3` | `unauditable`: a check is unverifiable or a precondition failed; `reason` names it. |
 
 `audit --json` prints one `proofclaim/report@1` document; `--out report.md` writes a review note with the checks, the closure table and side-by-side definition bodies. Every field, verdict and reason token is documented in [docs/report-schema.md](docs/report-schema.md).
@@ -184,7 +184,7 @@ Exit codes:
 
 ## <img src="assets/icons/device-desktop.svg" width="20" alt=""> Demo
 
-The GIF below was recorded from [assets/demo.tape](assets/demo.tape) with [vhs](https://github.com/charmbracelet/vhs). The commands and output are a real run on 2026-11-22, macOS with Lean 4.10.0; the full record, including the `report@1` JSON, is in [docs/demo-results.json](docs/demo-results.json).
+The GIF below was recorded from [assets/demo.tape](assets/demo.tape) with [vhs](https://github.com/charmbracelet/vhs). The commands and output are a real run on 2026-12-25, macOS with Lean 4.10.0; the full record, including the `report@1` JSON, is in [docs/demo-results.json](docs/demo-results.json).
 
 ![Build the fixtures, run proofclaim init, then audit prints statement identical and definitions mismatch, verdict definitions-differ, exit 1](assets/demo.gif)
 
@@ -212,13 +212,13 @@ proofclaim audit --theorem Mini.claimed --reference-repo ../reference --referenc
 | Check | Sees | Does not see |
 | --- | --- | --- |
 | `statement` | Whether the canonical outer statement type is byte-for-byte equal | Definitionally equal statements written differently (the comparison is syntactic); a cross-toolchain comparison is reported `unverifiable`. |
-| `definitions` | The type/body hash of every `LOCAL:` constant reachable from the statement type | Constants past `max_local_constants` (default 200) are reported under `limits`, not hashed; proof terms are excluded. |
-| `axioms` | The target declaration's axiom dependencies and names outside the allowlist; `sorryAx` is never allowlisted | Reference-side axioms (a published reference may legitimately rest on `sorry`). |
+| `definitions` | The type/body hash of every `LOCAL:` constant reachable from the statement type; `inductive`/`structure` entries also hash their constructor signatures; project-local status comes from the defining module's ownership | Constants past `max_local_constants` (default 200) are reported under `limits` and make the verdict `unauditable`/`closure-truncated`; proof terms are excluded. |
+| `axioms` | The target declaration's axiom dependencies (including those reached through constructor/field types) and names outside the allowlist; `sorryAx` is never allowlisted | Reference-side axioms (a published reference may legitimately rest on `sorry`). |
 | `sorry` | Lexical `\bsorry\b` hits inside the target declaration's source span | `sorry` elsewhere in the module or through imports (imported `sorry` shows up as `sorryAx` in the axiom check). |
-| `build` | The real `lake build` exit code and log tail under `--build` | No build at all without `--build`. |
-| `claims` | Whether each reviewer identifier appears exactly in the theorem name or the closure | Whether the prose is actually formalized; `missing`/`unmapped` are a labeled residual, not an inference. |
+| `build` | The real `lake build` exit code and log tail under `--build`; a failed build immediately yields an `unauditable`/`build-failed` report without running the probe | No build at all without `--build`. |
+| `claims` | Whether each reviewer identifier appears exactly in the theorem name or the closure; an absent checklist is reported `not-checked` | Whether the prose is actually formalized; `missing`/`unmapped` are a labeled residual, not an inference. |
 
-So `declaration-verified` means: **the declaration matches the reference, and both the axiom and `sorry` checks completed and passed**. It does not mean the mathematical proposition is true, and it does not mean the proof is correct. `fully-verified` additionally requires a green build and no `missing`/`unmapped` claim rows.
+So `declaration-verified` means: **the declaration matches the reference, the closure walk was not truncated, and both the axiom and `sorry` checks completed and passed**. It does not mean the mathematical proposition is true, and it does not mean the proof is correct. `fully-verified` additionally requires a green build, a checked checklist and no `missing`/`unmapped` claim rows.
 
 ## <img src="assets/icons/settings.svg" width="20" alt=""> Configuration
 
@@ -229,7 +229,7 @@ schema: "proofclaim/config@1"
 toolchain: "leanprover/lean4:v4.10.0"   # copied from lean-toolchain
 module: "Mini"
 theorem: null                            # --theorem overrides; null with no flag is a usage error
-local_prefixes: ["Mini"]                 # prefixes renamed to LOCAL:
+local_prefixes: ["Mini"]                 # prefixes for constants without an owning module; project-owned constants are always LOCAL:
 max_local_constants: 200                 # closure budget
 axiom_allowlist: ["propext", "Classical.choice", "Quot.sound"]
 claims: "claims.yaml"                    # relative to this file
@@ -286,9 +286,9 @@ The last row has no identifiers, so it is `unmapped`; `RiemannZeta` in the third
 
 ## <img src="assets/icons/map-2.svg" width="20" alt=""> Roadmap
 
-v0.1 ships everything described above: `doctor`, `init`, `inspect`, `audit`, `config@1`, `claims@1`, `report@1`, schema validation, terminal/Markdown/JSON output, and tests for the exit-code mapping.
+v0.2.0 ships everything described above: `doctor`, `init`, `inspect`, `audit`, `config@1`, `claims@1`, `report@1`, schema validation, terminal/Markdown/JSON output, and tests for the exit-code mapping. This release also adds `inductive`/`structure` constructor-signature hashing, project-ownership `LOCAL:` naming, enclosing-namespace prefixes for `init --theorem`, the `build-failed` report for a failed build, symlink write refusal, verified-verdict gates for closure truncation and an absent checklist, and exit code 2 for unreadable config or claims inputs.
 
-Not implemented, and not promised for v0.1:
+Not implemented, and not currently promised:
 
 - Rename and notation reconciliation; a differently named reference constant is currently a difference for human review.
 - Auditing several theorems in one invocation; use a CI loop.

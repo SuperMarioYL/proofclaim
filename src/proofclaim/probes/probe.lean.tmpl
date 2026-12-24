@@ -115,6 +115,33 @@ private def valueOf? : ConstantInfo → Option Expr
   | .opaqueInfo v => some v.value
   | _ => none
 
+/-- Constructor types of an inductive, so constants and axioms reached only
+through a field type are walked like any other declaration dependency. -/
+private def ctorTypesOf (env : Environment) : ConstantInfo → List Expr
+  | .inductInfo v =>
+    v.ctors.filterMap fun ctor =>
+      match env.find? ctor with
+      | some c =>
+        match c with
+        | .ctorInfo cv => some cv.type
+        | _ => none
+      | none => none
+  | _ => []
+
+/-- Canonical constructor signatures of an inductive, serialized with the
+inductive's own level parameters. This is the hashed body for an
+inductive/structure closure entry: an inductive's own type is only a sort, so
+its fields would otherwise be invisible to the definition check. -/
+private def ctorSignature (env : Environment) (isLocal : Name → Bool)
+    (levelParams : List Name) (ctors : List Name) : String :=
+  String.intercalate "\n" (ctors.filterMap fun ctor =>
+    match env.find? ctor with
+    | some c =>
+      match c with
+      | .ctorInfo cv => some s!"{basename ctor} {ser isLocal levelParams cv.type}"
+      | _ => none
+    | none => none)
+
 private partial def iterConsts (e : Expr) (f : Name → IO Unit) : IO Unit := do
   match e with
   | .const n _ => f n
@@ -165,12 +192,17 @@ private partial def visitClosure (env : Environment) (isLocal : Name → Bool)
         emittedCount.modify (fun k => k + 1)
         let body := match bodyOf? c with
           | some b => ser isLocal c.levelParams b
-          | none => ""
+          | none =>
+            match c with
+            | .inductInfo v => ctorSignature env isLocal v.levelParams v.ctors
+            | _ => ""
         emit s!"closure\tLOCAL:{basename n}\t{toString n}\t{kindOf c}\t{ser isLocal c.levelParams c.type}\t{body}"
     iterConsts c.type (visitClosure env isLocal maxLocals visited emitted emittedCount limits)
     match bodyOf? c with
     | some b => iterConsts b (visitClosure env isLocal maxLocals visited emitted emittedCount limits)
-    | none => pure ()
+    | none =>
+      for ctorType in ctorTypesOf env c do
+        iterConsts ctorType (visitClosure env isLocal maxLocals visited emitted emittedCount limits)
 
 /-- Hand-rolled axiom collection over the constant dependency graph. Plain
 `Lean.collectAxioms` lives in batteries/mathlib, not in a bare toolchain. -/
@@ -187,12 +219,43 @@ private partial def collectAxioms (env : Environment) (visited : IO.Ref NameSet)
     iterConsts c.type (collectAxioms env visited found)
     match valueOf? c with
     | some b => iterConsts b (collectAxioms env visited found)
-    | none => pure ()
+    | none =>
+      for ctorType in ctorTypesOf env c do
+        iterConsts ctorType (collectAxioms env visited found)
+
+/-- A module belongs to the audited project when its source file sits under the
+project root, which is the probe's working directory. This makes locality a
+question of ownership rather than a namespace-prefix guess. -/
+private def moduleSourceExists (m : Name) : IO Bool := do
+  let rel := (toString m).replace "." "/" ++ ".lean"
+  return ← (System.FilePath.mk rel).pathExists
 
 private def run (env : Environment) (ci : ConstantInfo) (locals : List Name)
     (maxLocals : Nat) (modName : Option Name) (span : Option (Nat × Nat)) : IO Unit := do
   IO.println "PRFCLAIM|BEGIN|1"
-  let isLocal := fun (n : Name) => locals.any (fun p => Name.isPrefixOf p n)
+  let mut projectMods : List Name := []
+  for m in env.header.moduleNames do
+    if ← moduleSourceExists m then
+      projectMods := m :: projectMods
+  let isPrefixed := fun (n : Name) => locals.any (fun p => Name.isPrefixOf p n)
+  let isOwned := fun (n : Name) =>
+    match env.getModuleIdxFor? n with
+    | some idx =>
+      match env.header.moduleNames[idx.toNat]? with
+      | some m => projectMods.any (fun p => p == m)
+      | none => false
+    | none => false
+  -- Project-owned constants are local wherever they are declared (root scope,
+  -- a namespace unrelated to the module name, a submodule). Configured prefixes
+  -- stay as a fallback for declarations with no owning module; a constant owned
+  -- by an imported module is never local, even if it shares a prefix.
+  let isLocal := fun (n : Name) =>
+    if isOwned n then true
+    else if isPrefixed n then
+      match env.getModuleIdxFor? n with
+      | none => true
+      | some _ => false
+    else false
   let modStr := match modName with
     | some m => toString m
     | none => ""
@@ -206,6 +269,15 @@ private def run (env : Environment) (ci : ConstantInfo) (locals : List Name)
   let emittedCount ← IO.mkRef (0 : Nat)
   let limits ← IO.mkRef (#[] : Array Name)
   iterConsts ci.type (visitClosure env isLocal maxLocals visited emitted emittedCount limits)
+  -- A project-declared constant in the statement that did not enter the closure
+  -- (neither emitted nor recorded as past the budget) is a gap that must block a
+  -- verified verdict, so it is recorded as a limit too.
+  let gaps ← IO.mkRef (#[] : Array Name)
+  iterConsts ci.type fun n => do
+    if isOwned n && !((← emitted.get).contains n) && !((← limits.get).contains n) then
+      gaps.modify (fun a => a.push n)
+  for n in (← gaps.get) do
+    limits.modify (fun a => a.push n)
   for n in (← limits.get) do
     emit s!"limit\t{toString n}"
   let axVisited ← IO.mkRef NameSet.empty

@@ -1,17 +1,17 @@
 {
   "product": "Proofclaim",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "report_schema": "proofclaim/report@1",
-  "recorded_at": "2026-11-22",
+  "recorded_at": "2026-12-25",
   "environment": {
     "os": "macOS (arm64)",
     "python": "3.13.12",
-    "lean": "Lean (version 4.10.0, arm64-apple-darwin, commit c375e19f6b65, Release)",
-    "lake": "Lake version 5.0.0-c375e19f (Lean version 4.10.0)"
+    "lean": "Lean (version 4.10.0, arm64-apple-darwin23.5.0, commit c375e19f6b65, Release)",
+    "lake": "Lake version 5.0.0-c375e19 (Lean version 4.10.0)"
   },
   "checkout": {
-    "note": "A clean copy of this repository at /tmp/proofclaim-demo; commands run from tests/fixtures/target unless stated.",
-    "path": "/tmp/proofclaim-demo"
+    "note": "A clean copy of this repository at /tmp/proofclaim-demo-v020 installed with `uv venv && uv pip install -e .`; commands run from tests/fixtures/target unless stated.",
+    "path": "/tmp/proofclaim-demo-v020"
   },
   "quickstart": [
     {
@@ -40,7 +40,7 @@
       "cwd": "tests/fixtures/target",
       "command": "proofclaim audit --theorem Mini.claimed --reference-repo ../reference --reference-decl Ref.reference",
       "exit_code": 1,
-      "output": "target: /private/tmp/proofclaim-demo/tests/fixtures/target (module Mini, toolchain leanprover/lean4:v4.10.0)\nreference: /private/tmp/proofclaim-demo/tests/fixtures/reference (decl Ref.reference, module Ref, toolchain leanprover/lean4:v4.10.0)\ntheorem: Mini.claimed\nstatement: identical\n  target    (const \"LOCAL:RiemannHypothesis\" [])\n  reference (const \"LOCAL:RiemannHypothesis\" [])\ndefinitions: mismatch (0/1 match)\n  LOCAL:RiemannHypothesis  mismatch\n    target    sha256:341a6f8c255790bb6499126fc6a3f0f948ccaadf3aed9bcbbc76012c9965f003  Mini.RiemannHypothesis\n    reference sha256:3d122f057d3b452486ebb90baba33a7ec0b6f9176aeab9db32aa7a5735ceaf9c  Ref.RiemannHypothesis\naxioms: allowlisted (none)\nsorry: absent\nbuild: not-run\nclaims: 2/4 covered (partial 0, missing 1, unmapped 1)\nverdict: definitions-differ (exit 1)\nlimits: 7 item(s); see --out or --json"
+      "output": "target: /private/tmp/proofclaim-demo-v020/tests/fixtures/target (module Mini, toolchain leanprover/lean4:v4.10.0)\nreference: /private/tmp/proofclaim-demo-v020/tests/fixtures/reference (decl Ref.reference, module Ref, toolchain leanprover/lean4:v4.10.0)\ntheorem: Mini.claimed\nstatement: identical\n  target    (const \"LOCAL:RiemannHypothesis\" [])\n  reference (const \"LOCAL:RiemannHypothesis\" [])\ndefinitions: mismatch (0/1 match)\n  LOCAL:RiemannHypothesis  mismatch\n    target    sha256:341a6f8c255790bb6499126fc6a3f0f948ccaadf3aed9bcbbc76012c9965f003  Mini.RiemannHypothesis\n    reference sha256:3d122f057d3b452486ebb90baba33a7ec0b6f9176aeab9db32aa7a5735ceaf9c  Ref.RiemannHypothesis\naxioms: allowlisted (none)\nsorry: absent\nbuild: not-run\nclaims: 2/4 covered (partial 0, missing 1, unmapped 1)\nverdict: definitions-differ (exit 1)\nlimits: 7 item(s); see --out or --json"
     },
     {
       "step": "the same audit as proofclaim/report@1 JSON",
@@ -122,7 +122,8 @@
     "command": "proofclaim audit --theorem Mini.control --reference-repo ../reference --reference-decl Ref.control --json",
     "verdict": "declaration-verified",
     "exit_code": 0,
-    "note": "Identical statement, identical body on both sides; recorded by tests/test_pipeline.py on every run."
+    "claims": "0/4 covered (3 missing, 1 unmapped)",
+    "note": "Identical statement, identical body and constructor signatures on both sides; recorded by tests/test_pipeline.py on every run."
   },
   "reproduce": [
     "git clone https://github.com/SuperMarioYL/proofclaim.git",

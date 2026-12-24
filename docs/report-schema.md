@@ -37,20 +37,22 @@ No other top-level fields are allowed (`additionalProperties: false`).
 
 | verdict | exit | meaning |
 | --- | --- | --- |
-| `declaration-verified` | 0 | Statement identical and every closure entry matches. Axioms allowlisted, `sorry` absent. The build was not run, or at least one claims row is `missing`/`unmapped`. |
-| `fully-verified` | 0 | `declaration-verified` plus `build.state: "passed"` and no `missing` or `unmapped` claims rows. |
+| `declaration-verified` | 0 | Statement identical, every closure entry matches, and the closure walk was not truncated. Axioms allowlisted, `sorry` absent. The build was not run, or at least one claims row is `missing`/`unmapped`. |
+| `fully-verified` | 0 | `declaration-verified` plus `build.state: "passed"`, a completed claims check (`checks.claims.checked: true`), and no `missing` or `unmapped` claims rows. |
 | `statement-differs` | 1 | The canonical statement types are not equal; both sides are printed side by side. |
 | `definitions-differ` | 1 | The statements are identical, but at least one `LOCAL:` closure entry is a mismatch (missing on one side, or a different hash). |
 | `unauditable` | 3 | A check is unverifiable or a precondition failed. `reason` names it. |
 
 Exit code `2` is reserved for CLI usage errors (no project, no theorem, no
-reference, an unreadable config). It is not a report verdict and produces no
-JSON document.
+reference, an unreadable config, an unreadable or non-UTF-8 claims file). It is
+not a report verdict and produces no JSON document.
 
 A verified verdict is gated in the schema, not only in code: it requires
 `axioms.state: "checked"`, `axioms.allowlisted: true`, `sorry.state: "absent"`
-and an empty `sorry.hits` array. A target proved by `sorry` or resting on an
-unlisted axiom can never be `declaration-verified`.
+and an empty `sorry.hits` array, and `fully-verified` additionally requires
+`checks.claims.checked: true`. A target proved by `sorry` or resting on an
+unlisted axiom can never be `declaration-verified`; a truncated closure walk
+cannot support either verified verdict.
 
 ## Reasons
 
@@ -60,12 +62,13 @@ string for `unauditable`.
 | token | meaning |
 | --- | --- |
 | `toolchain-mismatch` | The two `lean-toolchain` files differ, or both `lake-manifest.json` files pin different revisions of a shared package. No probe is run. |
-| `build-failed` | `--build` ran and `lake build` returned nonzero. The build result is recorded and the verdict is downgraded. |
+| `build-failed` | `--build` ran and `lake build` returned nonzero. The build result is recorded, no probe is run, and every other check is `not-checked`/`unverifiable`. |
 | `missing-reference-decl` | The reference project elaborated, but the requested declaration is not in its environment. Target checks are still reported; the reference side is unverifiable. |
-| `axioms-violated` | The target declaration rests on an axiom outside `axiom_allowlist`. `sorryAx` is never allowlisted. Also used when the audited declaration is itself an `axiom`. |
+| `axioms-violated` | The target declaration rests on an axiom outside `axiom_allowlist`. `sorryAx` is never allowlisted. Also used when the audited declaration is itself an `axiom`. Axioms reached only through an inductive/structure constructor or field type count. |
 | `sorry-present` | The lexical `\bsorry\b` scan of the audited declaration's source span found a hit. |
 | `sorry-not-checked` | The declaration's source is outside the target project, so the lexical scan was skipped. A skipped check cannot support a verified verdict. |
 | `stale-artifact` | An olean reachable from the audited module predates its source, so the comparison would describe code this checkout has not compiled. Rebuild with `--build` or `lake build`. |
+| `closure-truncated` | The definition-closure walk stopped at `max_local_constants` (or a project-declared constant reachable from the statement did not enter the closure), so reachable definitions were not hashed. No verified verdict may rest on an incomplete closure. |
 | `basename-collision:LOCAL:<name>` | Two distinct constants collapse to one `LOCAL:<basename>` entry on either side. That entry is `unverifiable` and no verdict is issued. |
 
 ## `checks`
@@ -114,17 +117,23 @@ usually `null`.
 
 - `state`: `match`, `mismatch`, or `unverifiable`.
 - `entries`: one object per `LOCAL:<basename>` constant reachable from the
-  statement type, sorted by name.
+  statement type, sorted by name. Locality is project ownership: a constant
+  whose defining module is one of the audited project's own source modules is
+  local wherever it is declared (root scope, a namespace unrelated to the
+  module name, or a submodule); imported constants are never local.
   - `name` matches `^LOCAL:.+$`.
   - `state`: `match`, `mismatch`, or `unverifiable`.
   - `target_sha256`, `reference_sha256`: lowercase hex sha256 of the canonical
-    type (plus the canonical body for `def`/`opaque`), or `null` when that side
-    has no single entry of that name.
+    type (plus the canonical body for `def`/`opaque`, and plus the canonical
+    constructor signatures for an `inductive`/`structure`), or `null` when
+    that side has no single entry of that name.
 
 A missing name on either side, or two different hashes, is `mismatch`. A
-basename collision is `unverifiable` and makes the whole report `unauditable`.
-Proof terms of theorems are excluded from the closure: the hash covers the
-statement's dependencies, not the proof.
+same-name structure whose constructor field types differ is a `mismatch`: the
+constructor signatures are part of the hashed entry. A basename collision is
+`unverifiable` and makes the whole report `unauditable`. Proof terms of
+theorems are excluded from the closure: the hash covers the statement's
+dependencies, not the proof.
 
 ### `checks.axioms`
 
@@ -136,7 +145,8 @@ statement's dependencies, not the proof.
   published reference may legitimately rest on `sorry`.
 - `state` is tri-state:
   - `"checked"` — a probe collected the axioms over the declaration's type and
-    value; `allowlisted` is then a boolean.
+    value (including the types of reachable inductive/structure constructors);
+    `allowlisted` is then a boolean.
   - `"not-checked"` — no probe ran (toolchain mismatch, stale artifact). `list`
     and `violations` are empty and `allowlisted` is `null`; an absent list is
     never reported as allowlisted.
@@ -183,8 +193,8 @@ produced, not ones that predated the source.
 {"checked": true, "covered": 2, "partial": 0, "missing": 1, "unmapped": 1, "total": 4, "coverage": "2/4"}
 ```
 
-- `checked`: `false` when no probe ran. Every count and `coverage` is then
-  `null`, never a clean `0/0`.
+- `checked`: `false` when no probe ran or the claims file was absent. Every
+  count and `coverage` is then `null`, never a clean `0/0`.
 - `covered`, `partial`, `missing`, `unmapped`, `total`: row counts.
 - `coverage`: `"<covered>/<total>"`, matching `^[0-9]+/[0-9]+$`.
 
@@ -193,8 +203,8 @@ Classification is exact-string membership against the theorem name, each
 `LOCAL:<basename>` entry, and each entry's original constant. A row with no
 identifiers is `unmapped`; a row whose identifiers are all absent is `missing`.
 Both stay in the labeled residual and are counted, never guessed into coverage.
-A missing claims file yields `checked: true` with zero rows, and `limits` says
-the file was absent.
+A missing claims file yields `checked: false` with null counts, `limits` names
+the absent file, and `fully-verified` is blocked until a checklist is present.
 
 ## Worked example
 

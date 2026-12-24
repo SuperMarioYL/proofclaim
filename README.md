@@ -11,7 +11,7 @@
 一个面向数学评审者的命令行审计器：读取 Lean 声明与构建产物，比较规范化的陈述类型和局部定义闭包，把无法机器判定的部分明确标成残余。
 
 [![CI](https://github.com/SuperMarioYL/proofclaim/actions/workflows/ci.yml/badge.svg)](https://github.com/SuperMarioYL/proofclaim/actions/workflows/ci.yml)
-[![version](https://img.shields.io/badge/version-0.1.0-3F5BF6)](https://github.com/SuperMarioYL/proofclaim/releases)
+[![version](https://img.shields.io/badge/version-0.2.0-3F5BF6)](https://github.com/SuperMarioYL/proofclaim/releases)
 [![Python](https://img.shields.io/badge/python-3.12%2B-3F5BF6?logo=python&logoColor=white)](https://www.python.org/)
 [![Lean](https://img.shields.io/badge/Lean-4.10-0891B2)](https://lean-lang.org/)
 [![License](https://img.shields.io/badge/license-MIT-3F5BF6)](./LICENSE)
@@ -36,11 +36,11 @@
 Proofclaim 把审计单位定义成**陈述规范形 + 它的局部定义闭包**：
 
 - **陈述**：两边各自的 `Expr` 用同一套序列化规则输出——de Bruijn 索引、显式 universe、丢弃 binder 名、把项目内常量重命名为 `LOCAL:<basename>`，再逐字节比较。
-- **定义闭包**：从定理类型可达的本地常量，每个 `def`/`opaque` 把规范类型和定义体一起做 sha256；证明项不参与哈希。
-- **公理与 sorry**：只在 target 侧收集公理（参考仓库可能合法地依赖 `sorry`），再对 target 声明的源码区间做一次词法 `\bsorry\b` 扫描。
+- **定义闭包**：从定理类型可达的本地常量，每个 `def`/`opaque` 把规范类型和定义体一起做 sha256，`inductive`/`structure` 则把构造子签名一起哈希；证明项不参与哈希。常量是否属于「项目内」由它的定义模块是否位于被审计项目的源码里决定，而不是只靠命名空间前缀猜测。
+- **公理与 sorry**：只在 target 侧收集公理（参考仓库可能合法地依赖 `sorry`；构造子/字段类型里的依赖也会被遍历），再对 target 声明的源码区间做一次词法 `\bsorry\b` 扫描。
 - **散文残余**：`claims.yaml` 是评审者自己写的清单，只做精确名字匹配；不读论文、不推断蕴含，映射不上的行如实计数。
 
-这不是语义等价判定：规范形是语法层的，没有 whnf、zeta 或 delta 归约；拼写不同但定义相等的陈述会被报成 `differs`。报告里的 `limits` 每次都会写明这一点。它也不生成、修复或搜索证明，不修改被审计仓库（`--build` 是唯一会写 `.lake/` 的模式）。
+这不是语义等价判定：规范形是语法层的，没有 whnf、zeta 或 delta 归约；拼写不同但定义相等的陈述会被报成 `differs`。报告里的 `limits` 每次都会写明这一点。它也不生成、修复或搜索证明，不修改被审计仓库（`--build` 是唯一会写 `.lake/` 的模式）；`_proofclaim`、配置临时文件和 `--out` 的目标若是指向别处的符号链接会被拒绝写入。闭包遍历被 `max_local_constants` 截断时，verdict 变成 `unauditable`/`closure-truncated`，不会在没哈希完的闭包上给出验证结论。
 
 如果你熟悉 agent 工具链，可以把它看作其中专门做「声明一致性审计」的一类 Agent：同一谱系里的 [HKUDS](https://github.com/HKUDS) 项目做的是让模型行动，Proofclaim 做的是让评审者先核对声明——输入是散文清单、Lean 声明和构建产物，输出是一个可复核的判定。
 
@@ -68,7 +68,7 @@ cli.py ─► config.py (proofclaim.yaml, config@1)
 
 ## <img src="assets/icons/rocket.svg" width="20" alt=""> 安装
 
-需要 Python 3.12+、[elan](https://leanprover-community.github.io/install/project.html) 安装的 Lean 4 与 `lake`，以及 macOS 或 Linux。v0.1 不支持 Windows。
+需要 Python 3.12+、[elan](https://leanprover-community.github.io/install/project.html) 安装的 Lean 4 与 `lake`，以及 macOS 或 Linux。当前不支持 Windows。
 
 ```bash
 git clone https://github.com/SuperMarioYL/proofclaim.git
@@ -159,7 +159,7 @@ proofclaim audit --reference-repo ../formal-conjectures --reference-decl Some.de
 | 命令 | 作用 |
 | --- | --- |
 | `proofclaim doctor` | 打印 `lean`/`lake` 版本；缺失时退出 3。 |
-| `proofclaim init [--theorem NAME] [--scan] [--force]` | 发现 Lean 项目，写入 `proofclaim.yaml`（`proofclaim/config@1`）。`--scan` 列出候选定理。 |
+| `proofclaim init [--theorem NAME] [--scan] [--force]` | 发现 Lean 项目，写入 `proofclaim.yaml`（`proofclaim/config@1`）。`--scan` 列出候选定理；`--theorem` 同时记录包含该定理的命名空间前缀。 |
 | `proofclaim inspect --theorem NAME [--keep-probe]` | 只跑 target 侧：打印规范类型、定义闭包、公理与 sorry 状态。 |
 | `proofclaim audit [--theorem NAME] [--reference-repo DIR] [--reference-decl NAME] [--json] [--out FILE] [--build]` | 与独立参考声明比较；终端表格、JSON 或 Markdown。 |
 | `proofclaim --version` | 打印已安装版本。 |
@@ -172,7 +172,7 @@ proofclaim audit --reference-repo ../formal-conjectures --reference-decl Some.de
 | --- | --- |
 | `0` | `declaration-verified` 或 `fully-verified`。 |
 | `1` | `statement-differs` 或 `definitions-differ`。 |
-| `2` | 用法错误：没有项目、没有定理、没有参考、配置不可读。 |
+| `2` | 用法错误：没有项目、没有定理、没有参考、配置或 claims 文件不可读或不是 UTF-8。 |
 | `3` | `unauditable`：某项检查不可验证或前置条件失败，`reason` 指明是哪一项。 |
 
 `audit --json` 输出一份 `proofclaim/report@1` 文档；`--out report.md` 写一份带表格与并排定义体的复核笔记。JSON 的每个字段、每个 verdict 与 reason 取值见 [docs/report-schema.md](docs/report-schema.md)。
@@ -184,7 +184,7 @@ proofclaim audit --reference-repo ../formal-conjectures --reference-decl Some.de
 
 ## <img src="assets/icons/device-desktop.svg" width="20" alt=""> 实际演示
 
-下面的 GIF 由 [assets/demo.tape](assets/demo.tape) 用 [vhs](https://github.com/charmbracelet/vhs) 录制，命令与输出是 2026-11-22 在 macOS + Lean 4.10.0 上的一次真实运行，完整记录（含 `report@1` JSON）见 [docs/demo-results.json](docs/demo-results.json)。
+下面的 GIF 由 [assets/demo.tape](assets/demo.tape) 用 [vhs](https://github.com/charmbracelet/vhs) 录制，命令与输出是 2026-12-25 在 macOS + Lean 4.10.0 上的一次真实运行，完整记录（含 `report@1` JSON）见 [docs/demo-results.json](docs/demo-results.json)。
 
 ![构建 fixture、proofclaim init、audit 打印 statement identical 与 definitions mismatch，verdict definitions-differ，exit 1](assets/demo.gif)
 
@@ -212,13 +212,13 @@ proofclaim audit --theorem Mini.claimed --reference-repo ../reference --referenc
 | 检查 | 能看见 | 看不见 |
 | --- | --- | --- |
 | `statement` | 规范化的外层陈述类型是否逐字节相同 | 定义相等但写法不同的陈述（语法层比较）；不同工具链之间的比较直接报 `unverifiable`。 |
-| `definitions` | 从陈述类型可达的每个 `LOCAL:` 常量的类型/定义体哈希 | 超出 `max_local_constants`（默认 200）的常量只记入 `limits`；证明项不参与哈希。 |
-| `axioms` | target 声明的公理依赖，以及白名单外的名字；`sorryAx` 永不放行 | 参考侧的公理（参考可能合法地依赖 `sorry`）。 |
+| `definitions` | 从陈述类型可达的每个 `LOCAL:` 常量的类型/定义体哈希；`inductive`/`structure` 连构造子签名一起哈希；项目内常量按定义模块归属判定为本地 | 超出 `max_local_constants`（默认 200）的常量只记入 `limits`，并让 verdict 变成 `unauditable`/`closure-truncated`；证明项不参与哈希。 |
+| `axioms` | target 声明的公理依赖（含构造子/字段类型里的依赖），以及白名单外的名字；`sorryAx` 永不放行 | 参考侧的公理（参考可能合法地依赖 `sorry`）。 |
 | `sorry` | target 声明源码区间内的词法 `\bsorry\b` | 整个模块或传递依赖里的 `sorry`（导入的 `sorry` 由公理检查以 `sorryAx` 捕捉）。 |
-| `build` | `--build` 时真实 `lake build` 的退出码和日志尾部 | 没有 `--build` 时完全不运行构建。 |
-| `claims` | 评审者清单中的标识符是否精确出现在定理名或闭包里 | 散文是否真的被形式化覆盖；`missing`/`unmapped` 是有标注的残余，不是推断。 |
+| `build` | `--build` 时真实 `lake build` 的退出码和日志尾部；失败时立即产出 `unauditable`/`build-failed` 报告并且不再跑探针 | 没有 `--build` 时完全不运行构建。 |
+| `claims` | 评审者清单中的标识符是否精确出现在定理名或闭包里；清单缺失时报告为 `not-checked` | 散文是否真的被形式化覆盖；`missing`/`unmapped` 是有标注的残余，不是推断。 |
 
-因此，`declaration-verified` 的含义是：**声明层面与参考一致，且公理、sorry 检查都完成并通过**；它不表示数学命题为真，也不表示证明正确。想要更强的 `fully-verified`，还需要一次绿色构建，并且清单里没有 `missing`/`unmapped` 行。
+因此，`declaration-verified` 的含义是：**声明层面与参考一致，闭包没有被截断，且公理、sorry 检查都完成并通过**；它不表示数学命题为真，也不表示证明正确。想要更强的 `fully-verified`，还需要一次绿色构建、一份已检查且没有 `missing`/`unmapped` 行的清单。
 
 ## <img src="assets/icons/settings.svg" width="20" alt=""> 配置
 
@@ -229,7 +229,7 @@ schema: "proofclaim/config@1"
 toolchain: "leanprover/lean4:v4.10.0"   # 从 lean-toolchain 复制
 module: "Mini"
 theorem: null                            # --theorem 覆盖；为 null 且不传参数是用法错误
-local_prefixes: ["Mini"]                 # 参与 LOCAL: 重命名的前缀
+local_prefixes: ["Mini"]                 # 非模块归属常量的前缀；项目自有常量总按归属重命名
 max_local_constants: 200                 # 闭包预算
 axiom_allowlist: ["propext", "Classical.choice", "Quot.sound"]
 claims: "claims.yaml"                    # 相对本文件
@@ -286,9 +286,9 @@ rows:
 
 ## <img src="assets/icons/map-2.svg" width="20" alt=""> 路线图
 
-v0.1 已实现上面描述的全部命令与检查：`doctor`、`init`、`inspect`、`audit`、`config@1`、`claims@1`、`report@1`、JSON Schema 校验、终端/Markdown/JSON 三种输出，以及覆盖退出码映射的测试。
+v0.2.0 已实现上面描述的全部命令与检查：`doctor`、`init`、`inspect`、`audit`、`config@1`、`claims@1`、`report@1`、JSON Schema 校验、终端/Markdown/JSON 三种输出，以及覆盖退出码映射的测试。这一版还补齐了 `inductive`/`structure` 构造子签名哈希、按项目归属判定 `LOCAL:`、`init --theorem` 的命名空间前缀、失败构建的 `build-failed` 报告、符号链接写入拒绝、闭包截断与缺失 claims 的验证门槛，以及不可读配置/claims 的退出码 2 映射。
 
-尚未实现、也不在 v0.1 承诺内：
+尚未实现、也不在当前承诺内：
 
 - 重命名与 notation 的和解——不同名字的参考常量目前只是一个人工复核的差异。
 - 一次调用审计多条定理——请在 CI 里循环。

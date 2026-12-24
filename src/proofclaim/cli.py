@@ -154,17 +154,25 @@ def init(
     if config_path.exists() and not force:
         _fail(f"{config_path} already exists; pass --force to overwrite", 2)
 
+    prefixes = (
+        lean_project.local_prefixes_for(project, theorem)
+        if theorem
+        else [project.module]
+    )
     config = config_module.Config(
         toolchain=project.toolchain,
         module=project.module,
         theorem=theorem,
-        local_prefixes=[project.module],
+        local_prefixes=prefixes,
         max_local_constants=config_module.DEFAULT_MAX_LOCAL_CONSTANTS,
         axiom_allowlist=list(config_module.DEFAULT_AXIOM_ALLOWLIST),
         claims=config_module.DEFAULT_CLAIMS_FILE,
         reference=config_module.Reference(),
     )
-    config_module.write_config(config_path, config)
+    try:
+        config_module.write_config(config_path, config)
+    except config_module.ConfigError as exc:
+        _fail(str(exc), 2)
 
     console = Console()
     console.print(
@@ -240,11 +248,14 @@ def inspect(
             2,
         )
 
+    prefixes = lean_project.merge_local_prefixes(
+        project, target, config.local_prefixes
+    )
     try:
         source = probe.render_probe(
             module=config.module,
             theorem=target,
-            local_prefixes=config.local_prefixes,
+            local_prefixes=prefixes,
             max_local_constants=config.max_local_constants,
         )
         result = lean_project.run_probe(
@@ -396,9 +407,11 @@ def audit(
             "no theorem selected; pass --theorem or set `theorem:` in proofclaim.yaml",
             2,
         )
+    prefixes = lean_project.merge_local_prefixes(
+        project, target, config.local_prefixes
+    )
+    config = replace(config, local_prefixes=prefixes)
     if config_note is not None:
-        prefixes = lean_project.local_prefixes_for(project, target)
-        config = replace(config, local_prefixes=prefixes)
         config_note += f", local_prefixes {prefixes}"
     repo = reference_repo or config.reference.repo
     if not repo:
@@ -512,9 +525,18 @@ def audit(
             state=state, exit_code=exit_code, log_tail=log_tail
         )
         if state == "failed":
-            limits.append(
-                f"`lake build` failed (exit {exit_code}); the verdict is "
-                f"downgraded to `unauditable`/`build-failed`."
+            # A failed build cannot produce the oleans the probe would read (and
+            # an old olean still present must never be elaborated for code this
+            # build did not compile). Emit the documented report now and stop.
+            unverifiable(
+                report.BUILD_FAILED,
+                f"`lake build` failed (exit {exit_code}); no probe was run, so "
+                f"statement, definitions, axioms, sorry and claims are not "
+                f"checked and the verdict is `unauditable`/`build-failed`.",
+                statement_note=(
+                    "fix the build and rerun; the report records the build "
+                    "result only."
+                ),
             )
 
     # On the plain path the probe would load whatever olean Lake left behind.
@@ -607,7 +629,7 @@ def audit(
         _fail(str(exc), 2)
     limits.extend(claims_notes)
 
-    reference_prefixes = lean_project.local_prefixes_for(
+    reference_prefixes = lean_project.merge_local_prefixes(
         reference_project, reference_name
     )
     limits.append(
@@ -692,6 +714,7 @@ def audit(
         verdict, reason = "definitions-differ", None
     elif (
         build_check.state == "passed"
+        and claims_check.checked
         and claims_check.missing == 0
         and claims_check.unmapped == 0
     ):
@@ -728,6 +751,14 @@ def audit(
                 f"the target declaration rests on non-allowlisted axiom(s) "
                 f"{listed}; no verified verdict may be issued, so the verdict "
                 f"is `unauditable`/`axioms-violated`."
+            )
+        elif target_result.closure_truncated or reference_result.closure_truncated:
+            verdict, reason = report.UNAUDITABLE, "closure-truncated"
+            limits.append(
+                "the definition closure walk stopped before every reachable "
+                "local constant was hashed; no verified verdict may rest on an "
+                "incomplete closure, so the verdict is "
+                "`unauditable`/`closure-truncated`."
             )
 
     emit(
@@ -802,10 +833,11 @@ def _claims_check(
     try:
         rows = claims_module.load_claims(path)
     except FileNotFoundError:
-        # The probe ran and the checklist was absent: zero rows were classified
-        # against the closure. That is an observation about the file, not a
-        # skipped precondition, so the counts stay checked at 0/0.
-        return claims_module.ClaimsCheck(checked=True), [
+        # The probe ran and the checklist was absent: the claims check did not
+        # run. It is reported as not checked (null counts, never a clean 0/0)
+        # and the limit names the missing file; `fully-verified` requires a
+        # checked claims result.
+        return claims_module.ClaimsCheck(checked=False), [
             f"claims: {path} was not found; no prose rows were classified."
         ]
     check = claims_module.classify(
@@ -847,10 +879,7 @@ def _emit(
 ) -> None:
     """Write the Markdown note (if asked) and the JSON or terminal report."""
     if out is not None:
-        try:
-            out.write_text(document.render_markdown(), encoding="utf-8")
-        except OSError as exc:
-            _fail(f"cannot write {out}: {exc}", 2)
+        _write_out(out, document.render_markdown())
     if json_output:
         if out is not None:
             _note(f"wrote {out}")
@@ -861,6 +890,22 @@ def _emit(
         Console().print(
             Text.assemble(("wrote ", "green"), (str(out), "bold")), soft_wrap=True
         )
+
+
+def _write_out(out: Path, text: str) -> None:
+    """Write the Markdown note without following a symlink at the target path."""
+    try:
+        if out.is_symlink():
+            raise OSError("it is a symbolic link")
+        flags = os.O_WRONLY | os.O_CREAT | os.O_TRUNC | os.O_NOFOLLOW
+        fd = os.open(out, flags, 0o666)
+    except OSError as exc:
+        _fail(f"cannot write {out}: {exc}", 2)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as handle:
+            handle.write(text)
+    except OSError as exc:
+        _fail(f"cannot write {out}: {exc}", 2)
 
 
 def _note(message: str) -> None:

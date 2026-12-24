@@ -11,8 +11,10 @@ checkout is reported without `lake` initializing `.lake/` or `lake-manifest.json
 from __future__ import annotations
 
 import json
+import os
 import re
 import shutil
+import stat
 import subprocess
 from collections.abc import Sequence
 from dataclasses import dataclass
@@ -317,6 +319,24 @@ def local_prefixes_for(project: LeanProject, declaration: str) -> list[str]:
     return list(dict.fromkeys(prefixes))
 
 
+def merge_local_prefixes(
+    project: LeanProject,
+    declaration: str,
+    configured: Sequence[str] = (),
+) -> list[str]:
+    """One prefix rule for init, audit, inspect and the reference side.
+
+    Configured prefixes come first, then the root module and enclosing
+    namespaces derived by `local_prefixes_for`, deduplicated in order. Project
+    ownership in the probe remains authoritative for the audited project's own
+    constants; these prefixes keep configured and derived paths consistent and
+    cover declarations with no owning module.
+    """
+    return list(
+        dict.fromkeys([*configured, *local_prefixes_for(project, declaration)])
+    )
+
+
 def scan_declarations(sources: Sequence[Path]) -> list[TheoremCandidate]:
     """List `theorem`/`lemma` declarations with file and line.
 
@@ -438,16 +458,12 @@ def run_probe(
         raise LeanProjectError(_missing_olean_message(project, module))
 
     probe_dir = project.root / PROBE_DIR
-    created_dir = not probe_dir.exists()
+    created_dir = _prepare_probe_dir(probe_dir)
     probe_path = probe_dir / PROBE_FILENAME
+    wrote_probe = False
     try:
-        try:
-            probe_dir.mkdir(parents=True, exist_ok=True)
-            probe_path.write_text(source, encoding="utf-8")
-        except OSError as exc:
-            raise LeanProjectError(
-                f"cannot write the probe to {probe_path}: {exc}"
-            ) from exc
+        _write_probe_exclusive(probe_path, source)
+        wrote_probe = True
         try:
             return subprocess.run(
                 [lake, "env", "lean", f"{PROBE_DIR}/{PROBE_FILENAME}"],
@@ -464,7 +480,65 @@ def run_probe(
             raise LeanProjectError(f"cannot run `lake env lean`: {exc}") from exc
     finally:
         if not keep_probe:
-            _remove_probe(probe_dir, created_dir)
+            if wrote_probe:
+                _remove_probe(probe_dir, created_dir)
+            elif created_dir:
+                try:
+                    probe_dir.rmdir()
+                except OSError:
+                    pass
+
+
+def _prepare_probe_dir(probe_dir: Path) -> bool:
+    """Create or validate `_proofclaim`; return True when this run created it.
+
+    A symlink or non-directory at the probe directory path is refused before
+    anything is written, so a repository-committed link cannot redirect probe
+    writes outside the checkout.
+    """
+    try:
+        probe_dir.mkdir(mode=0o700)
+        created = True
+    except FileExistsError:
+        created = False
+    except OSError as exc:
+        raise LeanProjectError(f"cannot create {probe_dir}: {exc}") from exc
+    try:
+        mode = probe_dir.lstat().st_mode
+    except OSError as exc:
+        raise LeanProjectError(f"cannot inspect {probe_dir}: {exc}") from exc
+    if stat.S_ISLNK(mode):
+        raise LeanProjectError(
+            f"refusing to use {probe_dir}: it is a symbolic link; remove it and retry"
+        )
+    if not stat.S_ISDIR(mode):
+        raise LeanProjectError(
+            f"refusing to use {probe_dir}: it is not a directory"
+        )
+    return created
+
+
+def _write_probe_exclusive(probe_path: Path, source: str) -> None:
+    """Create the probe with O_EXCL | O_NOFOLLOW; never follow or replace a link."""
+    flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW
+    try:
+        fd = os.open(probe_path, flags, 0o600)
+    except FileExistsError as exc:
+        raise LeanProjectError(
+            f"refusing to write the probe to {probe_path}: a file or symlink "
+            "already exists there; remove it and retry"
+        ) from exc
+    except OSError as exc:
+        raise LeanProjectError(
+            f"cannot write the probe to {probe_path}: {exc}"
+        ) from exc
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as handle:
+            handle.write(source)
+    except OSError as exc:
+        raise LeanProjectError(
+            f"cannot write the probe to {probe_path}: {exc}"
+        ) from exc
 
 
 def _remove_probe(probe_dir: Path, created_dir: bool) -> None:

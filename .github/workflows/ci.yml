@@ -53,5 +53,17 @@ jobs:
           assert reports, "demo-results.json carries no report"
           for report in reports:
               jsonschema.validate(report, schema)
-          print(f"report@1 valid; {len(reports)} recorded fixture report(s) conform")
+
+          documented = Path("docs/report-schema.md").read_text(encoding="utf-8")
+          reason_tokens = [
+              token
+              for branch in schema["properties"]["reason"]["oneOf"]
+              for token in branch.get("enum", [])
+          ]
+          missing = [token for token in reason_tokens if f"`{token}`" not in documented]
+          assert not missing, f"docs/report-schema.md is missing reason tokens: {missing}"
+          print(
+              f"report@1 valid; {len(reports)} recorded fixture report(s) conform; "
+              f"{len(reason_tokens)} reason tokens documented"
+          )
           PY
