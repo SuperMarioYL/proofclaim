@@ -3,6 +3,13 @@
   "name": "Proofclaim",
   "github": "https://github.com/SuperMarioYL/proofclaim",
   "palette": "auto",
+  "meta": {
+    "visual_profile": "neon-particle",
+    "content_version": "v0.2.0",
+    "implementation_version": "0.2.0",
+    "generated_at": "2026-12-25",
+    "demo_source": "docs/demo-results.json"
+  },
   "host": "proofclaim.lei6393.com",
   "lang": {
     "primary": "zh",
@@ -84,8 +91,8 @@
       "en": "One recorded run"
     },
     "note": {
-      "zh": "录制于 2026-11-22，macOS arm64，Python 3.13.12，Lean 4.10.0；运行对象是仓库自带的合成 fixture。下面的命令与输出逐字来自 docs/demo-results.json，前两行的绝对路径取决于 checkout 位置。fixture 只证明代码路径与判定规则，不代表任何真实仓库的审计结论。",
-      "en": "Recorded on 2026-11-22 on macOS arm64 with Python 3.13.12 and Lean 4.10.0, against the repository's synthetic fixture. The commands and output below are copied verbatim from docs/demo-results.json; the absolute paths on the first two lines depend on the checkout. The fixture proves the code path and the verdict rules — not any real repository's audit result."
+      "zh": "录制于 2026-12-25，macOS arm64，Python 3.13.12，Lean 4.10.0；运行对象是仓库自带的合成 fixture。下面的命令与输出逐字来自 docs/demo-results.json，前两行的绝对路径取决于 checkout 位置。fixture 只证明代码路径与判定规则，不代表任何真实仓库的审计结论。",
+      "en": "Recorded on 2026-12-25 on macOS arm64 with Python 3.13.12 and Lean 4.10.0, against the repository's synthetic fixture. The commands and output below are copied verbatim from docs/demo-results.json; the absolute paths on the first two lines depend on the checkout. The fixture proves the code path and the verdict rules — not any real repository's audit result."
     },
     "source": "https://github.com/SuperMarioYL/proofclaim/blob/main/docs/demo-results.json",
     "steps": [
@@ -143,7 +150,7 @@
         "image": "/assets/demo-3-light.svg",
         "imageDark": "/assets/demo-3-dark.svg",
         "command": "proofclaim audit --theorem Mini.claimed --reference-repo ../reference --reference-decl Ref.reference",
-        "output": "target: /private/tmp/proofclaim-demo/tests/fixtures/target (module Mini, toolchain leanprover/lean4:v4.10.0)\nreference: /private/tmp/proofclaim-demo/tests/fixtures/reference (decl Ref.reference, module Ref, toolchain leanprover/lean4:v4.10.0)\ntheorem: Mini.claimed\nstatement: identical\n  target    (const \"LOCAL:RiemannHypothesis\" [])\n  reference (const \"LOCAL:RiemannHypothesis\" [])\ndefinitions: mismatch (0/1 match)\n  LOCAL:RiemannHypothesis  mismatch\n    target    sha256:341a6f8c255790bb6499126fc6a3f0f948ccaadf3aed9bcbbc76012c9965f003  Mini.RiemannHypothesis\n    reference sha256:3d122f057d3b452486ebb90baba33a7ec0b6f9176aeab9db32aa7a5735ceaf9c  Ref.RiemannHypothesis\naxioms: allowlisted (none)\nsorry: absent\nbuild: not-run\nclaims: 2/4 covered (partial 0, missing 1, unmapped 1)\nverdict: definitions-differ (exit 1)\nlimits: 7 item(s); see --out or --json"
+        "output": "target: /private/tmp/proofclaim-demo-v020/tests/fixtures/target (module Mini, toolchain leanprover/lean4:v4.10.0)\nreference: /private/tmp/proofclaim-demo-v020/tests/fixtures/reference (decl Ref.reference, module Ref, toolchain leanprover/lean4:v4.10.0)\ntheorem: Mini.claimed\nstatement: identical\n  target    (const \"LOCAL:RiemannHypothesis\" [])\n  reference (const \"LOCAL:RiemannHypothesis\" [])\ndefinitions: mismatch (0/1 match)\n  LOCAL:RiemannHypothesis  mismatch\n    target    sha256:341a6f8c255790bb6499126fc6a3f0f948ccaadf3aed9bcbbc76012c9965f003  Mini.RiemannHypothesis\n    reference sha256:3d122f057d3b452486ebb90baba33a7ec0b6f9176aeab9db32aa7a5735ceaf9c  Ref.RiemannHypothesis\naxioms: allowlisted (none)\nsorry: absent\nbuild: not-run\nclaims: 2/4 covered (partial 0, missing 1, unmapped 1)\nverdict: definitions-differ (exit 1)\nlimits: 7 item(s); see --out or --json"
       }
     ]
   },
@@ -153,8 +160,8 @@
       "en": "Ten minutes to a verdict"
     },
     "body": {
-      "zh": "需要 Python 3.12+、由 elan 安装的 Lean 4 与 lake，以及 macOS 或 Linux；v0.1 不支持 Windows。v0.1 的录制运行使用 Lean 4.10.0，其他 Lean 版本没有经过验证。以下命令假定虚拟环境已激活；审计本身不需要网络。",
-      "en": "Requirements: Python 3.12+, Lean 4 and lake installed through elan, and macOS or Linux; v0.1 does not support Windows. The recorded v0.1 run uses Lean 4.10.0; other Lean versions are not verified. Every command below assumes the virtual environment is active, and the audit itself needs no network."
+      "zh": "需要 Python 3.12+、由 elan 安装的 Lean 4 与 lake，以及 macOS 或 Linux；v0.2.0 不支持 Windows。v0.2.0 的录制运行使用 Lean 4.10.0，其他 Lean 版本没有经过验证。以下命令假定虚拟环境已激活；审计本身不需要网络。",
+      "en": "Requirements: Python 3.12+, Lean 4 and lake installed through elan, and macOS or Linux; v0.2.0 does not support Windows. The recorded v0.2.0 run uses Lean 4.10.0; other Lean versions are not verified. Every command below assumes the virtual environment is active, and the audit itself needs no network."
     },
     "steps": [
       {
@@ -356,24 +363,24 @@
       "en": "declaration-verified means the declaration matches the reference and the axiom and sorry checks completed and passed. It does not mean the mathematical proposition is true, and it does not mean the proof is correct. fully-verified additionally requires a green build and no missing/unmapped claim rows."
     },
     {
-      "zh": "一次只审计一条定理。批量审计请在 CI 里循环调用，v0.1 没有多定理入口。",
-      "en": "One theorem per run. Batch audits belong in a CI loop; v0.1 has no multi-theorem entry point."
+      "zh": "一次只审计一条定理。批量审计请在 CI 里循环调用，v0.2.0 没有多定理入口。",
+      "en": "One theorem per run. Batch audits belong in a CI loop; v0.2.0 has no multi-theorem entry point."
     },
     {
       "zh": "公理与 sorry 只在 target 侧检查。reference 可能合法地依赖 sorry，因此不检查它的公理；sorry 是对被审计声明源码区间的词法 \\bsorry\\b 扫描，不是整模块或传递依赖扫描，导入的 sorry 由公理检查以 sorryAx 捕捉。",
       "en": "Axioms and sorry are checked on the target side only. A published reference may legitimately rest on sorry, so its axioms are not checked. The sorry check is a lexical \\bsorry\\b scan of the audited declaration's own source span, not a whole-module or transitive scan; an imported sorry is caught separately by the axiom check as sorryAx."
     },
     {
-      "zh": "定义闭包有预算：超过 max_local_constants（默认 200）的常量只写进 limits，不参与哈希。v0.1 也不做重命名或 notation 和解，名字不同的参考常量只会被报成差异，交给人工复核；证明项不参与闭包哈希。",
-      "en": "The definition closure is budgeted: constants past max_local_constants (default 200) are reported under limits and not hashed. v0.1 also does no rename or notation reconciliation, so a differently named reference constant reads as a difference for human review. Proof terms are excluded from the closure hash."
+      "zh": "定义闭包有预算：超过 max_local_constants（默认 200）的常量只写进 limits，不参与哈希。v0.2.0 也不做重命名或 notation 和解，名字不同的参考常量只会被报成差异，交给人工复核；证明项不参与闭包哈希。",
+      "en": "The definition closure is budgeted: constants past max_local_constants (default 200) are reported under limits and not hashed. v0.2.0 also does no rename or notation reconciliation, so a differently named reference constant reads as a difference for human review. Proof terms are excluded from the closure hash."
     },
     {
       "zh": "参考声明必须由你提供：一个独立编写、工具链与 mathlib revision 都相同的 reference 仓库，以及其中的声明名。Proofclaim 不自带语料、不下载参考、也不推断应该拿哪条声明来比。",
       "en": "You must supply the reference: an independently written repository on the same toolchain and mathlib revision, plus the declaration name inside it. Proofclaim ships no corpus, fetches no reference, and does not infer which declaration should be compared."
     },
     {
-      "zh": "跨 Lean 工具链或跨 mathlib revision 的比较不会给出判定：报告以 reason: toolchain-mismatch 结束，不运行探针，相关检查记为 unverifiable 或 not-checked。v0.1 只支持 macOS 与 Linux；Windows 支持、预编译二进制与 Docker 镜像都不在 v0.1 内。",
-      "en": "Comparing across Lean toolchains or mathlib revisions yields no verdict: the report ends with reason: toolchain-mismatch, no probe runs, and the affected checks read unverifiable or not-checked. v0.1 supports macOS and Linux only; Windows support, prebuilt binaries and a Docker image are not part of v0.1."
+      "zh": "跨 Lean 工具链或跨 mathlib revision 的比较不会给出判定：报告以 reason: toolchain-mismatch 结束，不运行探针，相关检查记为 unverifiable 或 not-checked。v0.2.0 只支持 macOS 与 Linux；Windows 支持、预编译二进制与 Docker 镜像都不在 v0.2.0 内。",
+      "en": "Comparing across Lean toolchains or mathlib revisions yields no verdict: the report ends with reason: toolchain-mismatch, no probe runs, and the affected checks read unverifiable or not-checked. v0.2.0 supports macOS and Linux only; Windows support, prebuilt binaries and a Docker image are not part of v0.2.0."
     }
   ],
   "cta": {

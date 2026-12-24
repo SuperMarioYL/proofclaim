@@ -1,24 +1,24 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="560" viewBox="0 0 1200 560" role="img" aria-labelledby="ititle idesc">
+<svg data-palette="e156e6-e76aa8-d8acf6-bd3517d1a8bf" xmlns="http://www.w3.org/2000/svg" width="1200" height="560" viewBox="0 0 1200 560" role="img" aria-labelledby="ititle idesc">
   <title id="ititle">Proofclaim capabilities and integrations</title>
   <desc id="idesc">Proofclaim sits at the centre of an orbital map. Implemented inputs are a Lean 4 project, proofclaim.yaml, claims.yaml and an independent reference repository; implemented outputs are report@1 JSON, a Markdown review note and exit codes 0 to 3; installation is a uv or uvx install. A boundary strip states that the audit is syntax-level, with no LLM, no network at runtime, no proof search and no repository mutation.</desc>
   <defs>
     <radialGradient id="ibg" cx="50%" cy="45%" r="70%">
-      <stop offset="0" stop-color="#111C42"/>
-      <stop offset="65%" stop-color="#0A1026"/>
-      <stop offset="100%" stop-color="#070B1A"/>
+      <stop offset="0" stop-color="#13101f"/>
+      <stop offset="65%" stop-color="#0a0712"/>
+      <stop offset="100%" stop-color="#0a0712"/>
     </radialGradient>
     <radialGradient id="icore" cx="40%" cy="35%" r="70%">
-      <stop offset="0" stop-color="#20306B"/>
-      <stop offset="60%" stop-color="#111C42"/>
-      <stop offset="100%" stop-color="#0B1330"/>
+      <stop offset="0" stop-color="#13101f"/>
+      <stop offset="60%" stop-color="#13101f"/>
+      <stop offset="100%" stop-color="#0a0712"/>
     </radialGradient>
     <linearGradient id="iring" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#6C8CFF"/>
-      <stop offset="50%" stop-color="#35D6E8"/>
-      <stop offset="100%" stop-color="#9B7BFF"/>
+      <stop offset="0" stop-color="#e156e6"/>
+      <stop offset="50%" stop-color="#e76aa8"/>
+      <stop offset="100%" stop-color="#d8acf6"/>
     </linearGradient>
     <pattern id="igrid" width="32" height="32" patternUnits="userSpaceOnUse">
-      <path d="M32 0H0V32" fill="none" stroke="#22305A" stroke-width="1" stroke-opacity="0.3"/>
+      <path d="M32 0H0V32" fill="none" stroke="#391841" stroke-width="1" stroke-opacity="0.3"/>
     </pattern>
     <style>
       .m { font-family: "SFMono-Regular", "JetBrains Mono", Menlo, Consolas, monospace; }
@@ -36,82 +36,82 @@
 
   <rect width="1200" height="560" fill="url(#ibg)"/>
   <rect width="1200" height="560" fill="url(#igrid)"/>
-  <text class="m" x="48" y="46" fill="#35D6E8" font-size="12" letter-spacing="3">CAPABILITIES &amp; INTEGRATION</text>
-  <text class="s" x="48" y="74" fill="#8A93A8" font-size="14">Everything below ships in v0.1. Formats are versioned schemas; there is no service to call and no data leaves the machine.</text>
+  <text class="m" x="48" y="46" fill="#e76aa8" font-size="12" letter-spacing="3">CAPABILITIES &amp; INTEGRATION</text>
+  <text class="s" x="48" y="74" fill="#b19cc4" font-size="14">Everything below ships in v0.2.0. Formats are versioned schemas; there is no service to call and no data leaves the machine.</text>
 
-  <ellipse cx="600" cy="290" rx="440" ry="170" fill="none" stroke="#2B3B66" stroke-width="1" stroke-dasharray="3 7" opacity="0.8"/>
-  <ellipse cx="600" cy="290" rx="300" ry="112" fill="none" stroke="#2B3B66" stroke-width="1" stroke-dasharray="2 8" opacity="0.55"/>
-  <g class="spin"><circle cx="1040" cy="290" r="3.2" fill="#35D6E8"/></g>
-  <g class="spinr"><circle cx="300" cy="290" r="2.6" fill="#9B7BFF"/></g>
+  <ellipse cx="600" cy="290" rx="440" ry="170" fill="none" stroke="#391841" stroke-width="1" stroke-dasharray="3 7" opacity="0.8"/>
+  <ellipse cx="600" cy="290" rx="300" ry="112" fill="none" stroke="#391841" stroke-width="1" stroke-dasharray="2 8" opacity="0.55"/>
+  <g class="spin"><circle cx="1040" cy="290" r="3.2" fill="#e76aa8"/></g>
+  <g class="spinr"><circle cx="300" cy="290" r="2.6" fill="#d8acf6"/></g>
 
   <g opacity="0.5">
-    <path d="M600 290L600 119" stroke="#35D6E8" stroke-width="1.2" class="flow"/>
-    <path d="M600 290L285 171" stroke="#6C8CFF" stroke-width="1.2" class="flow"/>
-    <path d="M600 290L915 171" stroke="#6C8CFF" stroke-width="1.2" class="flow"/>
-    <path d="M600 290L161 295" stroke="#6C8CFF" stroke-width="1.2" class="flow"/>
+    <path d="M600 290L600 119" stroke="#e76aa8" stroke-width="1.2" class="flow"/>
+    <path d="M600 290L285 171" stroke="#e156e6" stroke-width="1.2" class="flow"/>
+    <path d="M600 290L915 171" stroke="#e156e6" stroke-width="1.2" class="flow"/>
+    <path d="M600 290L161 295" stroke="#e156e6" stroke-width="1.2" class="flow"/>
     <path d="M600 290L1039 295" stroke="#FFB454" stroke-width="1.2" class="flow"/>
-    <path d="M600 290L285 417" stroke="#6C8CFF" stroke-width="1.2" class="flow"/>
+    <path d="M600 290L285 417" stroke="#e156e6" stroke-width="1.2" class="flow"/>
     <path d="M600 290L915 417" stroke="#FFB454" stroke-width="1.2" class="flow"/>
     <path d="M600 290L600 463" stroke="#FFB454" stroke-width="1.2" class="flow"/>
   </g>
 
   <g>
     <circle cx="600" cy="290" r="96" fill="none" stroke="url(#iring)" stroke-width="1.3" class="halo"/>
-    <circle cx="600" cy="290" r="84" fill="url(#icore)" stroke="#3B4E86"/>
-    <text class="m" x="600" y="278" fill="#F2F5FF" font-size="18" font-weight="700" text-anchor="middle">Proofclaim</text>
-    <text class="m" x="600" y="301" fill="#35D6E8" font-size="10.5" text-anchor="middle">init · inspect · audit</text>
-    <text class="m" x="600" y="320" fill="#8A93A8" font-size="9.5" text-anchor="middle">one theorem per run</text>
+    <circle cx="600" cy="290" r="84" fill="url(#icore)" stroke="#391841"/>
+    <text class="m" x="600" y="278" fill="#f7eefd" font-size="18" font-weight="700" text-anchor="middle">Proofclaim</text>
+    <text class="m" x="600" y="301" fill="#e76aa8" font-size="10.5" text-anchor="middle">init · inspect · audit</text>
+    <text class="m" x="600" y="320" fill="#b19cc4" font-size="9.5" text-anchor="middle">one theorem per run</text>
   </g>
 
   <g>
-    <rect x="515" y="88" width="170" height="62" rx="10" fill="#0E1630" stroke="#2E6F66"/>
-    <text class="m" x="531" y="108" fill="#6FE3D0" font-size="9.5" letter-spacing="1.5">INSTALL</text>
-    <text class="s" x="531" y="126" fill="#E8EDF9" font-size="13" font-weight="600">uv / uvx</text>
-    <text class="m" x="531" y="141" fill="#8A93A8" font-size="9.5">uvx --from . proofclaim</text>
+    <rect x="515" y="88" width="170" height="62" rx="10" fill="#130d1d" stroke="#391841"/>
+    <text class="m" x="531" y="108" fill="#e76aa8" font-size="9.5" letter-spacing="1.5">INSTALL</text>
+    <text class="s" x="531" y="126" fill="#f7eefd" font-size="13" font-weight="600">uv / uvx</text>
+    <text class="m" x="531" y="141" fill="#b19cc4" font-size="9.5">uvx --from . proofclaim</text>
   </g>
   <g>
-    <rect x="200" y="140" width="170" height="62" rx="10" fill="#0E1630" stroke="#2B3B66"/>
-    <text class="m" x="216" y="160" fill="#6C8CFF" font-size="9.5" letter-spacing="1.5">INPUT</text>
-    <text class="s" x="216" y="178" fill="#E8EDF9" font-size="13" font-weight="600">Lean 4 project</text>
-    <text class="m" x="216" y="193" fill="#8A93A8" font-size="9.5">lean-toolchain + lakefile</text>
+    <rect x="200" y="140" width="170" height="62" rx="10" fill="#130d1d" stroke="#391841"/>
+    <text class="m" x="216" y="160" fill="#e156e6" font-size="9.5" letter-spacing="1.5">INPUT</text>
+    <text class="s" x="216" y="178" fill="#f7eefd" font-size="13" font-weight="600">Lean 4 project</text>
+    <text class="m" x="216" y="193" fill="#b19cc4" font-size="9.5">lean-toolchain + lakefile</text>
   </g>
   <g>
-    <rect x="830" y="140" width="170" height="62" rx="10" fill="#0E1630" stroke="#2B3B66"/>
-    <text class="m" x="846" y="160" fill="#6C8CFF" font-size="9.5" letter-spacing="1.5">INPUT</text>
-    <text class="s" x="846" y="178" fill="#E8EDF9" font-size="13" font-weight="600">reference repo</text>
-    <text class="m" x="846" y="193" fill="#8A93A8" font-size="9.5">same toolchain + mathlib rev</text>
+    <rect x="830" y="140" width="170" height="62" rx="10" fill="#130d1d" stroke="#391841"/>
+    <text class="m" x="846" y="160" fill="#e156e6" font-size="9.5" letter-spacing="1.5">INPUT</text>
+    <text class="s" x="846" y="178" fill="#f7eefd" font-size="13" font-weight="600">reference repo</text>
+    <text class="m" x="846" y="193" fill="#b19cc4" font-size="9.5">same toolchain + mathlib rev</text>
   </g>
   <g>
-    <rect x="76" y="264" width="170" height="62" rx="10" fill="#0E1630" stroke="#2B3B66"/>
-    <text class="m" x="92" y="284" fill="#6C8CFF" font-size="9.5" letter-spacing="1.5">CONFIG</text>
-    <text class="s" x="92" y="302" fill="#E8EDF9" font-size="13" font-weight="600">proofclaim.yaml</text>
-    <text class="m" x="92" y="317" fill="#8A93A8" font-size="9.5">proofclaim/config@1</text>
+    <rect x="76" y="264" width="170" height="62" rx="10" fill="#130d1d" stroke="#391841"/>
+    <text class="m" x="92" y="284" fill="#e156e6" font-size="9.5" letter-spacing="1.5">CONFIG</text>
+    <text class="s" x="92" y="302" fill="#f7eefd" font-size="13" font-weight="600">proofclaim.yaml</text>
+    <text class="m" x="92" y="317" fill="#b19cc4" font-size="9.5">proofclaim/config@1</text>
   </g>
   <g>
-    <rect x="954" y="264" width="170" height="62" rx="10" fill="#0E1630" stroke="#7A4E17"/>
+    <rect x="954" y="264" width="170" height="62" rx="10" fill="#130d1d" stroke="#7A4E17"/>
     <text class="m" x="970" y="284" fill="#FFB454" font-size="9.5" letter-spacing="1.5">OUTPUT</text>
-    <text class="s" x="970" y="302" fill="#E8EDF9" font-size="13" font-weight="600">report@1 JSON</text>
-    <text class="m" x="970" y="317" fill="#8A93A8" font-size="9.5">jsonschema-validated</text>
+    <text class="s" x="970" y="302" fill="#f7eefd" font-size="13" font-weight="600">report@1 JSON</text>
+    <text class="m" x="970" y="317" fill="#b19cc4" font-size="9.5">jsonschema-validated</text>
   </g>
   <g>
-    <rect x="200" y="386" width="170" height="62" rx="10" fill="#0E1630" stroke="#2B3B66"/>
-    <text class="m" x="216" y="406" fill="#6C8CFF" font-size="9.5" letter-spacing="1.5">INPUT</text>
-    <text class="s" x="216" y="424" fill="#E8EDF9" font-size="13" font-weight="600">claims.yaml</text>
-    <text class="m" x="216" y="439" fill="#8A93A8" font-size="9.5">proofclaim/claims@1</text>
+    <rect x="200" y="386" width="170" height="62" rx="10" fill="#130d1d" stroke="#391841"/>
+    <text class="m" x="216" y="406" fill="#e156e6" font-size="9.5" letter-spacing="1.5">INPUT</text>
+    <text class="s" x="216" y="424" fill="#f7eefd" font-size="13" font-weight="600">claims.yaml</text>
+    <text class="m" x="216" y="439" fill="#b19cc4" font-size="9.5">proofclaim/claims@1</text>
   </g>
   <g>
-    <rect x="830" y="386" width="170" height="62" rx="10" fill="#0E1630" stroke="#7A4E17"/>
+    <rect x="830" y="386" width="170" height="62" rx="10" fill="#130d1d" stroke="#7A4E17"/>
     <text class="m" x="846" y="406" fill="#FFB454" font-size="9.5" letter-spacing="1.5">OUTPUT</text>
-    <text class="s" x="846" y="424" fill="#E8EDF9" font-size="13" font-weight="600">review note</text>
-    <text class="m" x="846" y="439" fill="#8A93A8" font-size="9.5">Markdown; --out report.md</text>
+    <text class="s" x="846" y="424" fill="#f7eefd" font-size="13" font-weight="600">review note</text>
+    <text class="m" x="846" y="439" fill="#b19cc4" font-size="9.5">Markdown; --out report.md</text>
   </g>
   <g>
-    <rect x="515" y="432" width="170" height="62" rx="10" fill="#0E1630" stroke="#7A4E17"/>
+    <rect x="515" y="432" width="170" height="62" rx="10" fill="#130d1d" stroke="#7A4E17"/>
     <text class="m" x="531" y="452" fill="#FFB454" font-size="9.5" letter-spacing="1.5">CI CONTRACT</text>
-    <text class="s" x="531" y="470" fill="#E8EDF9" font-size="13" font-weight="600">exit codes</text>
-    <text class="m" x="531" y="485" fill="#8A93A8" font-size="9.5">0 · 1 · 2 · 3</text>
+    <text class="s" x="531" y="470" fill="#f7eefd" font-size="13" font-weight="600">exit codes</text>
+    <text class="m" x="531" y="485" fill="#b19cc4" font-size="9.5">0 · 1 · 2 · 3</text>
   </g>
 
-  <rect x="48" y="504" width="1104" height="40" rx="8" fill="#0A221F" stroke="#2E6F66"/>
-  <text class="s" x="66" y="529" fill="#8FC8BF" font-size="12">SYNTAX-LEVEL BY DESIGN · no LLM · no network at runtime · no proof search · no repository mutation · cross-toolchain comparison is reported <tspan class="m" fill="#6FE3D0">unverifiable</tspan></text>
+  <rect x="48" y="504" width="1104" height="40" rx="8" fill="#130d1d" stroke="#391841"/>
+  <text class="s" x="66" y="529" fill="#e76aa8" font-size="12">SYNTAX-LEVEL BY DESIGN · no LLM · no network at runtime · no proof search · no repository mutation · cross-toolchain comparison is reported <tspan class="m" fill="#e76aa8">unverifiable</tspan></text>
 </svg>

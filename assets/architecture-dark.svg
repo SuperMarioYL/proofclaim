@@ -1,17 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="620" viewBox="0 0 1200 620" role="img" aria-labelledby="atitle adesc">
+<svg data-palette="e156e6-e76aa8-d8acf6-bd3517d1a8bf" xmlns="http://www.w3.org/2000/svg" width="1200" height="620" viewBox="0 0 1200 620" role="img" aria-labelledby="atitle adesc">
   <title id="atitle">Proofclaim architecture</title>
   <desc id="adesc">One Python process reads a Lean project, a reviewer claims file and an independent reference repository. config, lean_project, probe, statement, claims and report modules turn them into proofclaim.yaml, a terminal table, report@1 JSON and a Markdown note. The probe runs through the project's own lake env lean and exchanges length-prefixed frames.</desc>
   <defs>
     <linearGradient id="abg" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#0B1128"/>
-      <stop offset="100%" stop-color="#070B1A"/>
+      <stop offset="0" stop-color="#0a0712"/>
+      <stop offset="100%" stop-color="#0a0712"/>
     </linearGradient>
     <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#6C8CFF"/>
-      <stop offset="100%" stop-color="#35D6E8"/>
+      <stop offset="0" stop-color="#e156e6"/>
+      <stop offset="100%" stop-color="#e76aa8"/>
     </linearGradient>
     <pattern id="agrid" width="32" height="32" patternUnits="userSpaceOnUse">
-      <path d="M32 0H0V32" fill="none" stroke="#22305A" stroke-width="1" stroke-opacity="0.35"/>
+      <path d="M32 0H0V32" fill="none" stroke="#391841" stroke-width="1" stroke-opacity="0.35"/>
     </pattern>
     <style>
       .m { font-family: "SFMono-Regular", "JetBrains Mono", Menlo, Consolas, monospace; }
@@ -27,133 +27,133 @@
   <rect width="1200" height="620" fill="url(#abg)"/>
   <rect width="1200" height="620" fill="url(#agrid)"/>
 
-  <text class="m" x="48" y="46" fill="#35D6E8" font-size="12" letter-spacing="3">ARCHITECTURE</text>
-  <text class="s" x="48" y="74" fill="#8A93A8" font-size="14">One process. No server, no model, no network. The audited repository is read-only unless you pass <tspan class="m" fill="#C3CCE6">--build</tspan>.</text>
+  <text class="m" x="48" y="46" fill="#e76aa8" font-size="12" letter-spacing="3">ARCHITECTURE</text>
+  <text class="s" x="48" y="74" fill="#b19cc4" font-size="14">One process. No server, no model, no network. The audited repository is read-only unless you pass <tspan class="m" fill="#f7eefd">--build</tspan>.</text>
 
-  <text class="m" x="48" y="128" fill="#6C8CFF" font-size="11.5" letter-spacing="2">INPUTS</text>
+  <text class="m" x="48" y="128" fill="#e156e6" font-size="11.5" letter-spacing="2">INPUTS</text>
   <g>
-    <rect x="48" y="144" width="240" height="112" rx="10" fill="#0E1630" stroke="#2B3B66"/>
-    <text class="s" x="64" y="168" fill="#E8EDF9" font-size="14" font-weight="600">audited repo</text>
-    <text class="m" x="64" y="190" fill="#8A93A8" font-size="11.5">lean-toolchain</text>
-    <text class="m" x="64" y="210" fill="#8A93A8" font-size="11.5">lakefile.lean</text>
-    <text class="m" x="64" y="230" fill="#8A93A8" font-size="11.5">Mini.lean</text>
-    <text class="m" x="182" y="230" fill="#35D6E8" font-size="10.5">theorem scan</text>
+    <rect x="48" y="144" width="240" height="112" rx="10" fill="#130d1d" stroke="#391841"/>
+    <text class="s" x="64" y="168" fill="#f7eefd" font-size="14" font-weight="600">audited repo</text>
+    <text class="m" x="64" y="190" fill="#b19cc4" font-size="11.5">lean-toolchain</text>
+    <text class="m" x="64" y="210" fill="#b19cc4" font-size="11.5">lakefile.lean</text>
+    <text class="m" x="64" y="230" fill="#b19cc4" font-size="11.5">Mini.lean</text>
+    <text class="m" x="182" y="230" fill="#e76aa8" font-size="10.5">theorem scan</text>
   </g>
   <g>
-    <rect x="48" y="272" width="240" height="64" rx="10" fill="#0E1630" stroke="#2B3B66"/>
-    <text class="s" x="64" y="296" fill="#E8EDF9" font-size="14" font-weight="600">claims.yaml</text>
-    <text class="m" x="64" y="316" fill="#8A93A8" font-size="11">reviewer-authored rows</text>
+    <rect x="48" y="272" width="240" height="64" rx="10" fill="#130d1d" stroke="#391841"/>
+    <text class="s" x="64" y="296" fill="#f7eefd" font-size="14" font-weight="600">claims.yaml</text>
+    <text class="m" x="64" y="316" fill="#b19cc4" font-size="11">reviewer-authored rows</text>
   </g>
   <g>
-    <rect x="48" y="352" width="240" height="112" rx="10" fill="#0E1630" stroke="#2B3B66"/>
-    <text class="s" x="64" y="376" fill="#E8EDF9" font-size="14" font-weight="600">reference repo</text>
-    <text class="m" x="64" y="398" fill="#8A93A8" font-size="11.5">independently written</text>
-    <text class="m" x="64" y="418" fill="#8A93A8" font-size="11.5">same toolchain</text>
-    <text class="m" x="64" y="438" fill="#8A93A8" font-size="11.5">same mathlib revision</text>
+    <rect x="48" y="352" width="240" height="112" rx="10" fill="#130d1d" stroke="#391841"/>
+    <text class="s" x="64" y="376" fill="#f7eefd" font-size="14" font-weight="600">reference repo</text>
+    <text class="m" x="64" y="398" fill="#b19cc4" font-size="11.5">independently written</text>
+    <text class="m" x="64" y="418" fill="#b19cc4" font-size="11.5">same toolchain</text>
+    <text class="m" x="64" y="438" fill="#b19cc4" font-size="11.5">same mathlib revision</text>
   </g>
 
-  <rect x="336" y="104" width="430" height="436" rx="14" fill="#0C1430" stroke="#2B3B66" stroke-opacity="0.8"/>
-  <text class="m" x="356" y="126" fill="#6C8CFF" font-size="11.5" letter-spacing="2">PYTHON PROCESS</text>
+  <rect x="336" y="104" width="430" height="436" rx="14" fill="#13101f" stroke="#391841" stroke-opacity="0.8"/>
+  <text class="m" x="356" y="126" fill="#e156e6" font-size="11.5" letter-spacing="2">PYTHON PROCESS</text>
 
   <g>
-    <rect x="356" y="144" width="236" height="38" rx="8" fill="#121D3D" stroke="url(#accent)" stroke-width="1.2"/>
-    <text class="m" x="370" y="161" fill="#E8EDF9" font-size="13">cli.py</text>
-    <text class="m" x="370" y="176" fill="#8A93A8" font-size="10.5">init · inspect · audit · doctor</text>
+    <rect x="356" y="144" width="236" height="38" rx="8" fill="#130d1d" stroke="url(#accent)" stroke-width="1.2"/>
+    <text class="m" x="370" y="161" fill="#f7eefd" font-size="13">cli.py</text>
+    <text class="m" x="370" y="176" fill="#b19cc4" font-size="10.5">init · inspect · audit · doctor</text>
 
-    <rect x="356" y="198" width="236" height="38" rx="8" fill="#121D3D" stroke="#2B3B66"/>
-    <text class="m" x="370" y="215" fill="#E8EDF9" font-size="13">config.py</text>
-    <text class="m" x="370" y="230" fill="#8A93A8" font-size="10.5">proofclaim/config@1</text>
+    <rect x="356" y="198" width="236" height="38" rx="8" fill="#130d1d" stroke="#391841"/>
+    <text class="m" x="370" y="215" fill="#f7eefd" font-size="13">config.py</text>
+    <text class="m" x="370" y="230" fill="#b19cc4" font-size="10.5">proofclaim/config@1</text>
 
-    <rect x="356" y="252" width="236" height="38" rx="8" fill="#121D3D" stroke="#2B3B66"/>
-    <text class="m" x="370" y="269" fill="#E8EDF9" font-size="13">lean_project.py</text>
-    <text class="m" x="370" y="284" fill="#8A93A8" font-size="10.5">discover · lake env lean · oleans</text>
+    <rect x="356" y="252" width="236" height="38" rx="8" fill="#130d1d" stroke="#391841"/>
+    <text class="m" x="370" y="269" fill="#f7eefd" font-size="13">lean_project.py</text>
+    <text class="m" x="370" y="284" fill="#b19cc4" font-size="10.5">discover · lake env lean · oleans</text>
 
-    <rect x="356" y="306" width="236" height="38" rx="8" fill="#121D3D" stroke="#2B3B66"/>
-    <text class="m" x="370" y="323" fill="#E8EDF9" font-size="13">probe.py</text>
-    <text class="m" x="370" y="338" fill="#8A93A8" font-size="10.5">PRFCLAIM frame parser</text>
+    <rect x="356" y="306" width="236" height="38" rx="8" fill="#130d1d" stroke="#391841"/>
+    <text class="m" x="370" y="323" fill="#f7eefd" font-size="13">probe.py</text>
+    <text class="m" x="370" y="338" fill="#b19cc4" font-size="10.5">PRFCLAIM frame parser</text>
 
-    <rect x="356" y="360" width="236" height="38" rx="8" fill="#121D3D" stroke="#2B3B66"/>
-    <text class="m" x="370" y="377" fill="#E8EDF9" font-size="13">statement.py</text>
-    <text class="m" x="370" y="392" fill="#8A93A8" font-size="10.5">canonical compare · sha256 closure</text>
+    <rect x="356" y="360" width="236" height="38" rx="8" fill="#130d1d" stroke="#391841"/>
+    <text class="m" x="370" y="377" fill="#f7eefd" font-size="13">statement.py</text>
+    <text class="m" x="370" y="392" fill="#b19cc4" font-size="10.5">canonical compare · sha256 closure</text>
 
-    <rect x="356" y="414" width="236" height="38" rx="8" fill="#121D3D" stroke="#2B3B66"/>
-    <text class="m" x="370" y="431" fill="#E8EDF9" font-size="13">claims.py</text>
-    <text class="m" x="370" y="446" fill="#8A93A8" font-size="10.5">covered · partial · missing · unmapped</text>
+    <rect x="356" y="414" width="236" height="38" rx="8" fill="#130d1d" stroke="#391841"/>
+    <text class="m" x="370" y="431" fill="#f7eefd" font-size="13">claims.py</text>
+    <text class="m" x="370" y="446" fill="#b19cc4" font-size="10.5">covered · partial · missing · unmapped</text>
 
-    <rect x="356" y="468" width="236" height="38" rx="8" fill="#121D3D" stroke="url(#accent)" stroke-width="1.2"/>
-    <text class="m" x="370" y="485" fill="#E8EDF9" font-size="13">report.py</text>
-    <text class="m" x="370" y="500" fill="#8A93A8" font-size="10.5">terminal · Markdown · report@1 JSON</text>
+    <rect x="356" y="468" width="236" height="38" rx="8" fill="#130d1d" stroke="url(#accent)" stroke-width="1.2"/>
+    <text class="m" x="370" y="485" fill="#f7eefd" font-size="13">report.py</text>
+    <text class="m" x="370" y="500" fill="#b19cc4" font-size="10.5">terminal · Markdown · report@1 JSON</text>
 
-    <path class="flow" d="M474 182V198" stroke="#35D6E8" stroke-width="1.4"/>
-    <path class="flow" d="M474 236V252" stroke="#35D6E8" stroke-width="1.4"/>
-    <path class="flow" d="M474 290V306" stroke="#35D6E8" stroke-width="1.4"/>
-    <path class="flow" d="M474 344V360" stroke="#35D6E8" stroke-width="1.4"/>
-    <path class="flow" d="M474 398V414" stroke="#35D6E8" stroke-width="1.4"/>
-    <path class="flow" d="M474 452V468" stroke="#35D6E8" stroke-width="1.4"/>
-    <path d="M474 182l-4 -6 8 0z" fill="#35D6E8"/>
-    <path d="M474 236l-4 -6 8 0z" fill="#35D6E8"/>
-    <path d="M474 290l-4 -6 8 0z" fill="#35D6E8"/>
-    <path d="M474 344l-4 -6 8 0z" fill="#35D6E8"/>
-    <path d="M474 398l-4 -6 8 0z" fill="#35D6E8"/>
-    <path d="M474 452l-4 -6 8 0z" fill="#35D6E8"/>
+    <path class="flow" d="M474 182V198" stroke="#e76aa8" stroke-width="1.4"/>
+    <path class="flow" d="M474 236V252" stroke="#e76aa8" stroke-width="1.4"/>
+    <path class="flow" d="M474 290V306" stroke="#e76aa8" stroke-width="1.4"/>
+    <path class="flow" d="M474 344V360" stroke="#e76aa8" stroke-width="1.4"/>
+    <path class="flow" d="M474 398V414" stroke="#e76aa8" stroke-width="1.4"/>
+    <path class="flow" d="M474 452V468" stroke="#e76aa8" stroke-width="1.4"/>
+    <path d="M474 182l-4 -6 8 0z" fill="#e76aa8"/>
+    <path d="M474 236l-4 -6 8 0z" fill="#e76aa8"/>
+    <path d="M474 290l-4 -6 8 0z" fill="#e76aa8"/>
+    <path d="M474 344l-4 -6 8 0z" fill="#e76aa8"/>
+    <path d="M474 398l-4 -6 8 0z" fill="#e76aa8"/>
+    <path d="M474 452l-4 -6 8 0z" fill="#e76aa8"/>
   </g>
 
   <g>
-    <rect x="624" y="300" width="126" height="88" rx="8" fill="#0A221F" stroke="#2E6F66"/>
-    <text class="s" x="638" y="322" fill="#6FE3D0" font-size="13" font-weight="600">Lean 4</text>
-    <text class="m" x="638" y="342" fill="#8FC8BF" font-size="10.5">lake env lean</text>
-    <text class="m" x="638" y="360" fill="#8FC8BF" font-size="10.5">PRFCLAIM 1</text>
-    <text class="m" x="638" y="378" fill="#8FC8BF" font-size="10.5">framed payloads</text>
-    <path class="flow" d="M592 322H624" stroke="#35D6E8" stroke-width="1.4"/>
-    <path class="flow" d="M624 366H592" stroke="#35D6E8" stroke-width="1.4"/>
+    <rect x="624" y="300" width="126" height="88" rx="8" fill="#130d1d" stroke="#391841"/>
+    <text class="s" x="638" y="322" fill="#e76aa8" font-size="13" font-weight="600">Lean 4</text>
+    <text class="m" x="638" y="342" fill="#e76aa8" font-size="10.5">lake env lean</text>
+    <text class="m" x="638" y="360" fill="#e76aa8" font-size="10.5">PRFCLAIM 1</text>
+    <text class="m" x="638" y="378" fill="#e76aa8" font-size="10.5">framed payloads</text>
+    <path class="flow" d="M592 322H624" stroke="#e76aa8" stroke-width="1.4"/>
+    <path class="flow" d="M624 366H592" stroke="#e76aa8" stroke-width="1.4"/>
   </g>
 
-  <text class="m" x="792" y="128" fill="#6C8CFF" font-size="11.5" letter-spacing="2">OUTPUTS</text>
+  <text class="m" x="792" y="128" fill="#e156e6" font-size="11.5" letter-spacing="2">OUTPUTS</text>
   <g>
-    <rect x="792" y="144" width="360" height="58" rx="10" fill="#0E1630" stroke="#2B3B66"/>
-    <text class="m" x="808" y="168" fill="#E8EDF9" font-size="13">proofclaim.yaml</text>
-    <text class="m" x="808" y="188" fill="#8A93A8" font-size="11">proofclaim/config@1</text>
+    <rect x="792" y="144" width="360" height="58" rx="10" fill="#130d1d" stroke="#391841"/>
+    <text class="m" x="808" y="168" fill="#f7eefd" font-size="13">proofclaim.yaml</text>
+    <text class="m" x="808" y="188" fill="#b19cc4" font-size="11">proofclaim/config@1</text>
   </g>
   <g>
-    <rect x="792" y="216" width="360" height="58" rx="10" fill="#0E1630" stroke="#2B3B66"/>
-    <text class="m" x="808" y="240" fill="#E8EDF9" font-size="13">terminal table</text>
-    <text class="m" x="808" y="260" fill="#8A93A8" font-size="11">statement · definitions · axioms · sorry · claims</text>
+    <rect x="792" y="216" width="360" height="58" rx="10" fill="#130d1d" stroke="#391841"/>
+    <text class="m" x="808" y="240" fill="#f7eefd" font-size="13">terminal table</text>
+    <text class="m" x="808" y="260" fill="#b19cc4" font-size="11">statement · definitions · axioms · sorry · claims</text>
   </g>
   <g>
-    <rect x="792" y="288" width="360" height="58" rx="10" fill="#0E1630" stroke="#2B3B66"/>
-    <text class="m" x="808" y="312" fill="#E8EDF9" font-size="13">report@1 JSON</text>
-    <text class="m" x="808" y="332" fill="#8A93A8" font-size="11">schema-validated; --json</text>
+    <rect x="792" y="288" width="360" height="58" rx="10" fill="#130d1d" stroke="#391841"/>
+    <text class="m" x="808" y="312" fill="#f7eefd" font-size="13">report@1 JSON</text>
+    <text class="m" x="808" y="332" fill="#b19cc4" font-size="11">schema-validated; --json</text>
   </g>
   <g>
-    <rect x="792" y="360" width="360" height="58" rx="10" fill="#0E1630" stroke="#2B3B66"/>
-    <text class="m" x="808" y="384" fill="#E8EDF9" font-size="13">review note</text>
-    <text class="m" x="808" y="404" fill="#8A93A8" font-size="11">Markdown; --out report.md</text>
+    <rect x="792" y="360" width="360" height="58" rx="10" fill="#130d1d" stroke="#391841"/>
+    <text class="m" x="808" y="384" fill="#f7eefd" font-size="13">review note</text>
+    <text class="m" x="808" y="404" fill="#b19cc4" font-size="11">Markdown; --out report.md</text>
   </g>
   <g>
-    <rect x="792" y="432" width="360" height="42" rx="10" fill="#0A221F" stroke="#2E6F66"/>
-    <text class="m" x="808" y="458" fill="#6FE3D0" font-size="11.5">exit 0 verified · 1 differs · 2 usage · 3 unauditable</text>
+    <rect x="792" y="432" width="360" height="42" rx="10" fill="#130d1d" stroke="#391841"/>
+    <text class="m" x="808" y="458" fill="#e76aa8" font-size="11.5">exit 0 verified · 1 differs · 2 usage · 3 unauditable</text>
   </g>
 
-  <path class="flow" d="M592 487H772" stroke="#6C8CFF" stroke-width="1.4"/>
-  <path class="flow" d="M772 487V173H792" stroke="#6C8CFF" stroke-width="1.4" fill="none"/>
-  <path class="flow" d="M772 173V245H792" stroke="#6C8CFF" stroke-width="1.4" fill="none"/>
-  <path class="flow" d="M772 245V317H792" stroke="#6C8CFF" stroke-width="1.4" fill="none"/>
-  <path class="flow" d="M772 317V389H792" stroke="#6C8CFF" stroke-width="1.4" fill="none"/>
-  <path class="flow" d="M772 389V453H792" stroke="#6C8CFF" stroke-width="1.4" fill="none"/>
-  <path d="M792 173l-6 -4 0 8z" fill="#6C8CFF"/>
-  <path d="M792 245l-6 -4 0 8z" fill="#6C8CFF"/>
-  <path d="M792 317l-6 -4 0 8z" fill="#6C8CFF"/>
-  <path d="M792 389l-6 -4 0 8z" fill="#6C8CFF"/>
-  <path d="M792 453l-6 -4 0 8z" fill="#6C8CFF"/>
-  <circle class="pulse" cx="772" cy="487" r="3" fill="#35D6E8"/>
+  <path class="flow" d="M592 487H772" stroke="#e156e6" stroke-width="1.4"/>
+  <path class="flow" d="M772 487V173H792" stroke="#e156e6" stroke-width="1.4" fill="none"/>
+  <path class="flow" d="M772 173V245H792" stroke="#e156e6" stroke-width="1.4" fill="none"/>
+  <path class="flow" d="M772 245V317H792" stroke="#e156e6" stroke-width="1.4" fill="none"/>
+  <path class="flow" d="M772 317V389H792" stroke="#e156e6" stroke-width="1.4" fill="none"/>
+  <path class="flow" d="M772 389V453H792" stroke="#e156e6" stroke-width="1.4" fill="none"/>
+  <path d="M792 173l-6 -4 0 8z" fill="#e156e6"/>
+  <path d="M792 245l-6 -4 0 8z" fill="#e156e6"/>
+  <path d="M792 317l-6 -4 0 8z" fill="#e156e6"/>
+  <path d="M792 389l-6 -4 0 8z" fill="#e156e6"/>
+  <path d="M792 453l-6 -4 0 8z" fill="#e156e6"/>
+  <circle class="pulse" cx="772" cy="487" r="3" fill="#e76aa8"/>
 
-  <path class="flow" d="M288 200H312V163H356" stroke="#35D6E8" stroke-width="1.4" fill="none"/>
-  <path class="flow" d="M288 304H320V217H356" stroke="#35D6E8" stroke-width="1.4" fill="none"/>
-  <path class="flow" d="M288 408H328V271H356" stroke="#35D6E8" stroke-width="1.4" fill="none"/>
-  <path d="M356 163l-7 -4 0 8z" fill="#35D6E8"/>
-  <path d="M356 217l-7 -4 0 8z" fill="#35D6E8"/>
-  <path d="M356 271l-7 -4 0 8z" fill="#35D6E8"/>
+  <path class="flow" d="M288 200H312V163H356" stroke="#e76aa8" stroke-width="1.4" fill="none"/>
+  <path class="flow" d="M288 304H320V217H356" stroke="#e76aa8" stroke-width="1.4" fill="none"/>
+  <path class="flow" d="M288 408H328V271H356" stroke="#e76aa8" stroke-width="1.4" fill="none"/>
+  <path d="M356 163l-7 -4 0 8z" fill="#e76aa8"/>
+  <path d="M356 217l-7 -4 0 8z" fill="#e76aa8"/>
+  <path d="M356 271l-7 -4 0 8z" fill="#e76aa8"/>
 
-  <text class="s" x="48" y="566" fill="#8A93A8" font-size="12.5">Read-only by default: the probe is written to <tspan class="m" fill="#C3CCE6">_proofclaim/Probe.lean</tspan> and deleted after the run.</text>
-  <text class="s" x="48" y="590" fill="#8A93A8" font-size="12.5"><tspan class="m" fill="#C3CCE6">--build</tspan> is the one mode that writes <tspan class="m" fill="#C3CCE6">.lake/</tspan>. The reference is never built and never axiom-checked.</text>
+  <text class="s" x="48" y="566" fill="#b19cc4" font-size="12.5">Read-only by default: the probe is written to <tspan class="m" fill="#f7eefd">_proofclaim/Probe.lean</tspan> and deleted after the run.</text>
+  <text class="s" x="48" y="590" fill="#b19cc4" font-size="12.5"><tspan class="m" fill="#f7eefd">--build</tspan> is the one mode that writes <tspan class="m" fill="#f7eefd">.lake/</tspan>. The reference is never built and never axiom-checked.</text>
 </svg>

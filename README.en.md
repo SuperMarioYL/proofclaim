@@ -19,6 +19,8 @@ A command-line auditor for mathematical reviewers: it reads Lean declarations an
 ![Runtime](https://img.shields.io/badge/runtime-no_network-15803D)
 
 <picture>
+  <source media="(max-width: 640px) and (prefers-color-scheme: dark)" srcset="assets/hero-mobile-dark.svg">
+  <source media="(max-width: 640px)" srcset="assets/hero-mobile-light.svg">
   <source media="(prefers-color-scheme: dark)" srcset="assets/hero-dark.svg">
   <img src="assets/hero-light.svg" width="100%" alt="Proofclaim — same outer type, weaker definition body; statement identical, definitions 0/1 match, verdict definitions-differ, exit 1">
 </picture>
@@ -47,6 +49,8 @@ In agent-tooling terms, this is the statement-fidelity auditor in that lineage: 
 ## <img src="assets/icons/sitemap.svg" width="20" alt=""> Architecture
 
 <picture>
+  <source media="(max-width: 640px) and (prefers-color-scheme: dark)" srcset="assets/architecture-mobile-dark.svg">
+  <source media="(max-width: 640px)" srcset="assets/architecture-mobile-light.svg">
   <source media="(prefers-color-scheme: dark)" srcset="assets/architecture-dark.svg">
   <img src="assets/architecture-light.svg" width="100%" alt="Proofclaim architecture: config, lean_project, probe, statement, claims and report modules feed a length-prefixed probe channel through lake env lean, producing proofclaim.yaml, a terminal table, report@1 JSON and a Markdown review note">
 </picture>
@@ -178,13 +182,15 @@ Exit codes:
 `audit --json` prints one `proofclaim/report@1` document; `--out report.md` writes a review note with the checks, the closure table and side-by-side definition bodies. Every field, verdict and reason token is documented in [docs/report-schema.md](docs/report-schema.md).
 
 <picture>
+  <source media="(max-width: 640px) and (prefers-color-scheme: dark)" srcset="assets/integrations-mobile-dark.svg">
+  <source media="(max-width: 640px)" srcset="assets/integrations-mobile-light.svg">
   <source media="(prefers-color-scheme: dark)" srcset="assets/integrations-dark.svg">
   <img src="assets/integrations-light.svg" width="100%" alt="Proofclaim capabilities and integration: inputs are a Lean 4 project, proofclaim.yaml, claims.yaml and an independent reference repository; outputs are report@1 JSON, a Markdown review note and exit codes 0–3; the boundary strip states the syntax-level design with no LLM, no network, no proof search and no repository mutation">
 </picture>
 
 ## <img src="assets/icons/device-desktop.svg" width="20" alt=""> Demo
 
-The GIF below was recorded from [assets/demo.tape](assets/demo.tape) with [vhs](https://github.com/charmbracelet/vhs). The commands and output are a real run on 2026-12-25, macOS with Lean 4.10.0; the full record, including the `report@1` JSON, is in [docs/demo-results.json](docs/demo-results.json).
+The GIF below was recorded from [assets/demo.tape](assets/demo.tape) with [vhs](https://github.com/charmbracelet/vhs) and shows a real run of the four commands below; the commands and output match the v0.2.0 record from 2026-12-25 on macOS with Lean 4.10.0, absolute paths depend on the recording checkout, and the full record, including the `report@1` JSON, is in [docs/demo-results.json](docs/demo-results.json).
 
 ![Build the fixtures, run proofclaim init, then audit prints statement identical and definitions mismatch, verdict definitions-differ, exit 1](assets/demo.gif)
 
@@ -205,6 +211,8 @@ proofclaim audit --theorem Mini.claimed --reference-repo ../reference --referenc
 ## <img src="assets/icons/shield-check.svg" width="20" alt=""> What it checks, and what it does not
 
 <picture>
+  <source media="(max-width: 640px) and (prefers-color-scheme: dark)" srcset="assets/process-mobile-dark.svg">
+  <source media="(max-width: 640px)" srcset="assets/process-mobile-light.svg">
   <source media="(prefers-color-scheme: dark)" srcset="assets/process-dark.svg">
   <img src="assets/process-light.svg" width="100%" alt="Proofclaim audit process: doctor, init, build, inspect, audit and verdict; target-side checks cover the statement, definition closure, axioms, sorry and claims, while the reference contributes only statement and closure and is never built">
 </picture>

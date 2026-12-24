@@ -19,6 +19,8 @@
 ![Runtime](https://img.shields.io/badge/runtime-no_network-15803D)
 
 <picture>
+  <source media="(max-width: 640px) and (prefers-color-scheme: dark)" srcset="assets/hero-mobile-dark.svg">
+  <source media="(max-width: 640px)" srcset="assets/hero-mobile-light.svg">
   <source media="(prefers-color-scheme: dark)" srcset="assets/hero-dark.svg">
   <img src="assets/hero-light.svg" width="100%" alt="Proofclaim — 同一外层类型、更弱的定义体；statement identical，definitions 0/1 match，verdict definitions-differ，exit 1">
 </picture>
@@ -47,6 +49,8 @@ Proofclaim 把审计单位定义成**陈述规范形 + 它的局部定义闭包*
 ## <img src="assets/icons/sitemap.svg" width="20" alt=""> 架构
 
 <picture>
+  <source media="(max-width: 640px) and (prefers-color-scheme: dark)" srcset="assets/architecture-mobile-dark.svg">
+  <source media="(max-width: 640px)" srcset="assets/architecture-mobile-light.svg">
   <source media="(prefers-color-scheme: dark)" srcset="assets/architecture-dark.svg">
   <img src="assets/architecture-light.svg" width="100%" alt="Proofclaim 架构：config、lean_project、probe、statement、claims、report 六个模块，经 lake env lean 的长度前缀帧通道，产出 proofclaim.yaml、终端表格、report@1 JSON 与 Markdown 复核笔记">
 </picture>
@@ -178,13 +182,15 @@ proofclaim audit --reference-repo ../formal-conjectures --reference-decl Some.de
 `audit --json` 输出一份 `proofclaim/report@1` 文档；`--out report.md` 写一份带表格与并排定义体的复核笔记。JSON 的每个字段、每个 verdict 与 reason 取值见 [docs/report-schema.md](docs/report-schema.md)。
 
 <picture>
+  <source media="(max-width: 640px) and (prefers-color-scheme: dark)" srcset="assets/integrations-mobile-dark.svg">
+  <source media="(max-width: 640px)" srcset="assets/integrations-mobile-light.svg">
   <source media="(prefers-color-scheme: dark)" srcset="assets/integrations-dark.svg">
   <img src="assets/integrations-light.svg" width="100%" alt="Proofclaim 的能力与集成：输入为 Lean 4 项目、proofclaim.yaml、claims.yaml 与独立参考仓库；输出为 report@1 JSON、Markdown 复核笔记与退出码 0–3；底部标明语法层设计与无 LLM、无网络、无证明搜索、不修改仓库的边界">
 </picture>
 
 ## <img src="assets/icons/device-desktop.svg" width="20" alt=""> 实际演示
 
-下面的 GIF 由 [assets/demo.tape](assets/demo.tape) 用 [vhs](https://github.com/charmbracelet/vhs) 录制，命令与输出是 2026-12-25 在 macOS + Lean 4.10.0 上的一次真实运行，完整记录（含 `report@1` JSON）见 [docs/demo-results.json](docs/demo-results.json)。
+下面的 GIF 由 [assets/demo.tape](assets/demo.tape) 用 [vhs](https://github.com/charmbracelet/vhs) 录制，展示下面四条命令的真实运行；命令与输出与 2026-12-25 在 macOS + Lean 4.10.0 上的 v0.2.0 记录一致，绝对路径取决于录制时的 checkout 位置，完整记录（含 `report@1` JSON）见 [docs/demo-results.json](docs/demo-results.json)。
 
 ![构建 fixture、proofclaim init、audit 打印 statement identical 与 definitions mismatch，verdict definitions-differ，exit 1](assets/demo.gif)
 
@@ -205,6 +211,8 @@ proofclaim audit --theorem Mini.claimed --reference-repo ../reference --referenc
 ## <img src="assets/icons/shield-check.svg" width="20" alt=""> 它检查什么，不检查什么
 
 <picture>
+  <source media="(max-width: 640px) and (prefers-color-scheme: dark)" srcset="assets/process-mobile-dark.svg">
+  <source media="(max-width: 640px)" srcset="assets/process-mobile-light.svg">
   <source media="(prefers-color-scheme: dark)" srcset="assets/process-dark.svg">
   <img src="assets/process-light.svg" width="100%" alt="Proofclaim 审计流程：doctor、init、build、inspect、audit、verdict 六步；target 侧检查陈述、定义闭包、公理、sorry 与 claims，reference 侧只提供陈述与闭包，且从不构建">
 </picture>

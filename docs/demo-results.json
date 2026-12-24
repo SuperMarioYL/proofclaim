@@ -107,6 +107,36 @@
       }
     }
   ],
+  "steps": [
+    {
+      "step": "build the target fixture",
+      "cwd": "tests/fixtures/target",
+      "command": "lake build",
+      "exit_code": 0,
+      "output": "info: proofclaim-target: no previous manifest, creating one from scratch\n⚠ [1/2] Built Mini\nwarning: ././././Mini.lean:26:8: declaration uses 'sorry'\nBuild completed successfully."
+    },
+    {
+      "step": "build the reference fixture",
+      "cwd": "tests/fixtures/reference",
+      "command": "lake build",
+      "exit_code": 0,
+      "output": "info: proofclaim-reference: no previous manifest, creating one from scratch\n✔ [1/2] Built Ref\nBuild completed successfully."
+    },
+    {
+      "step": "write proofclaim.yaml",
+      "cwd": "tests/fixtures/target",
+      "command": "proofclaim init",
+      "exit_code": 0,
+      "output": "wrote proofclaim.yaml\nmodule: Mini\ntoolchain: leanprover/lean4:v4.10.0\ntheorem: unset (pass --theorem to inspect/audit)"
+    },
+    {
+      "step": "audit the announced theorem against the reference",
+      "cwd": "tests/fixtures/target",
+      "command": "proofclaim audit --theorem Mini.claimed --reference-repo ../reference --reference-decl Ref.reference",
+      "exit_code": 1,
+      "output": "target: /private/tmp/proofclaim-demo-v020/tests/fixtures/target (module Mini, toolchain leanprover/lean4:v4.10.0)\nreference: /private/tmp/proofclaim-demo-v020/tests/fixtures/reference (decl Ref.reference, module Ref, toolchain leanprover/lean4:v4.10.0)\ntheorem: Mini.claimed\nstatement: identical\n  target    (const \"LOCAL:RiemannHypothesis\" [])\n  reference (const \"LOCAL:RiemannHypothesis\" [])\ndefinitions: mismatch (0/1 match)\n  LOCAL:RiemannHypothesis  mismatch\n    target    sha256:341a6f8c255790bb6499126fc6a3f0f948ccaadf3aed9bcbbc76012c9965f003  Mini.RiemannHypothesis\n    reference sha256:3d122f057d3b452486ebb90baba33a7ec0b6f9176aeab9db32aa7a5735ceaf9c  Ref.RiemannHypothesis\naxioms: allowlisted (none)\nsorry: absent\nbuild: not-run\nclaims: 2/4 covered (partial 0, missing 1, unmapped 1)\nverdict: definitions-differ (exit 1)\nlimits: 7 item(s); see --out or --json"
+    }
+  ],
   "result": {
     "statement": "identical",
     "definitions": "mismatch (0/1 match)",
